@@ -313,12 +313,23 @@ public abstract class Actor implements Bundlable {
 
 					//signals to the gamescene that actor processing is finished for now
 					Thread.currentThread().notify();
+
+					//TCC - Teste de Movimentação 2 (FUNCIONANDO)
+//					testemovimentacao.t = new Thread(testemovimentacao.runnable);
+//					testemovimentacao.t.start();
+					//
 					
 					try {
 						Thread.currentThread().wait();
 					} catch (InterruptedException e) {
 						interrupted = true;
 					}
+
+					// TCC - Adicionar lógica aqui
+//					testemovimentacao.Execute();
+//					KeyEvent.addKeyEvent( new KeyEvent( 22, true ) );
+//                    testemovimentacao.ExecuteMov();
+					//
 				}
 			}
 
