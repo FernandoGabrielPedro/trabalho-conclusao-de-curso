@@ -21,15 +21,23 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import static com.shatteredpixel.shatteredpixeldungeon.GamesInProgress.MAX_SLOTS;
+
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.WelcomeScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.PlatformSupport;
+
+import java.util.ArrayList;
 
 public class ShatteredPixelDungeon extends Game {
 
@@ -47,6 +55,21 @@ public class ShatteredPixelDungeon extends Game {
 	public ShatteredPixelDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? WelcomeScene.class : sceneClass, platform );
 
+		//TCC - TESTE
+//		super( InterlevelScene.class, platform );
+//		Badges.loadGlobal();
+//		Journal.loadGlobal();
+
+//		ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
+//		for(int i = 0;i < games.size();i++)
+//			GamesInProgress.delete(i);
+
+//		Dungeon.hero = null;
+//		Dungeon.daily = Dungeon.dailyReplay = false;
+//		Dungeon.initSeed();
+//		ActionIndicator.clearAction();
+//		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+
 		//pre-v3.3.0
 		com.watabou.utils.Bundle.addAlias(
 				com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey.class,
@@ -58,6 +81,12 @@ public class ShatteredPixelDungeon extends Game {
 	public void create() {
 		super.create();
 
+		//TCC - Deleta todos os jogos em progresso
+		for (int i = 1; i <= MAX_SLOTS; i++){
+			GamesInProgress.Info curr = GamesInProgress.check(i);
+			if (curr != null) GamesInProgress.delete(curr.slot);
+		}
+
 		updateSystemUI();
 		SPDAction.loadBindings();
 		
@@ -68,6 +97,25 @@ public class ShatteredPixelDungeon extends Game {
 
 		Sample.INSTANCE.load( Assets.Sounds.all );
 		
+		// TCC {
+		// Inicia jogo dentro de uma partida
+		Badges.loadGlobal();
+		Journal.loadGlobal();
+
+		ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
+		for(int i = 0;i < games.size();i++)
+			GamesInProgress.delete(i);
+
+		GamesInProgress.selectedClass = HeroClass.WARRIOR;
+		GamesInProgress.randomizedClass = false;
+		Dungeon.hero = null;
+		Dungeon.daily = Dungeon.dailyReplay = false;
+		Dungeon.initSeed();
+		ActionIndicator.clearAction();
+		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+
+		Game.switchScene( InterlevelScene.class );
+		// }
 	}
 
 	@Override
