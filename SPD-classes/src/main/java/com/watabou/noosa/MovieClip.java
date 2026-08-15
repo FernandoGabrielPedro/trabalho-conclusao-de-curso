@@ -102,6 +102,8 @@ public class MovieClip extends Image {
 		
 		curAnim = anim;
 		curFrame = 0;
+		//TCC - Coloca animação na penúltima frame, acelerando movimento
+		curFrame = anim.frames.length - 1;
 		finished = false;
 		
 		frameTimer = 0;
