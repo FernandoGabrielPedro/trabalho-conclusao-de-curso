@@ -1108,6 +1108,16 @@ public class Hero extends Char {
 						if (important) {
 							GLog.p( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) );
 						} else {
+							//TCC (ARRUMAR) {
+							// Faz personagem automaticamente equipar itens melhores e capazes de ser equipados
+							if (item instanceof Weapon) {
+								if (this.STR >= ((Weapon) item).STRReq())
+									((Weapon) item).doEquip(this);
+							} else if (item instanceof Armor) {
+								if (this.STR >= ((Armor) item).STRReq())
+									((Armor) item).doEquip(this);
+							}
+							// }
 							GLog.i( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) );
 						}
 					}
