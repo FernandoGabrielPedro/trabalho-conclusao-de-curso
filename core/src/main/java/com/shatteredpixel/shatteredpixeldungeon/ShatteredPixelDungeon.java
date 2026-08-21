@@ -39,6 +39,8 @@ import com.watabou.utils.PlatformSupport;
 
 import java.util.ArrayList;
 
+import fernandog.tcc.NeatXORTest;
+
 public class ShatteredPixelDungeon extends Game {
 
 	//rankings from v1.2.3 and older use a different score formula, so this reference is kept
@@ -86,6 +88,9 @@ public class ShatteredPixelDungeon extends Game {
 			GamesInProgress.Info curr = GamesInProgress.check(i);
 			if (curr != null) GamesInProgress.delete(curr.slot);
 		}
+
+		//TCC - Teste XOR
+		NeatXORTest.NeatXORTestFunction();
 
 		updateSystemUI();
 		SPDAction.loadBindings();

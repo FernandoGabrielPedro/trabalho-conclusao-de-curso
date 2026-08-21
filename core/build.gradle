@@ -6,4 +6,11 @@ java.sourceCompatibility = java.targetCompatibility = appJavaCompatibility
 dependencies {
     api project(':SPD-classes')
     implementation project(':services')
+
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.0'
+    implementation 'junit:junit:4.12'
+    implementation 'org.projectlombok:lombok:1.18.42'
+//    implementation 'org.junit.jupiter:junit-jupiter-api:5.13.0-M3'
+//    implementation 'org.junit.jupiter:junit-jupiter-engine:5.13.0-M3'
+    annotationProcessor 'org.projectlombok:lombok:1.18.42'
 }
