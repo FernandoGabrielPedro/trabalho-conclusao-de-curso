@@ -2267,11 +2267,16 @@ public class Hero extends Char {
 			public void call() {
 				GameScene.gameOver();
 				Sample.INSTANCE.play( Assets.Sounds.DEATH );
+
 				//TCC - Cria um novo jogo imediatamente depois de morrer
-				Thread newThread = new Thread(() -> {
-					TCCMain.createNewGame();
-				});
-				newThread.start();
+//				Thread newThread = new Thread(() -> {
+//					TCCMain.createNewGame();
+//				});
+//				newThread.start();
+				synchronized (TCCMain.gameInProgressLock) {
+					TCCMain.gameInProgress = false;
+					TCCMain.gameInProgressLock.notify();
+				}
 			}
 		});
 

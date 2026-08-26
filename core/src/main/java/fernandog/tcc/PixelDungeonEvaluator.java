@@ -1,7 +1,5 @@
 package fernandog.tcc;
 
-import static fernandog.tcc.TCCMain.jogoEmProgresso;
-
 import java.util.List;
 
 import jneat.config.NEATConfig;
@@ -35,11 +33,12 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
             }
 
             TCCMain.createNewGame();
+            TCCMain.gameInProgress = true;
             //Aqui vai a lógica da criação de instância de jogo
             try {
-                synchronized (TCCMain.testLock) {
-                    while (jogoEmProgresso) {
-                        TCCMain.testLock.wait();
+                synchronized (TCCMain.gameInProgressLock) {
+                    while (TCCMain.gameInProgress) {
+                        TCCMain.gameInProgressLock.wait();
                         System.out.println("DESTRANCADO");
                     }
                 }
@@ -50,7 +49,7 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 //                double[] networkOutput = net.activate(inputs[i]);
 //                error += Math.pow(outputs[i][0] - networkOutput[0], 2);
 //            }
-            double fitness = 4.0;
+            double fitness = 0.0;
             genome.setFitness(fitness);
         }
     }

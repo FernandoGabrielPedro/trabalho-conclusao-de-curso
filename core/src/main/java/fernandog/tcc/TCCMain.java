@@ -19,8 +19,10 @@ import jneat.network.NeuralNetwork;
 
 //Teste de ciclo NEAT
 public class TCCMain {
-    public static final Object testLock = new Object();
-    public static boolean jogoEmProgresso = false;
+    public static final Thread neatThread = new Thread(TCCMain::NeatControl);
+
+    public final static Object gameInProgressLock = new Object();
+    public static boolean gameInProgress = false;
     public static void NeatControl() {
         // 1. Configure NEAT
         NEATConfig config = NEATConfig.builder()
@@ -39,9 +41,7 @@ public class TCCMain {
         Genome bestGenome = null;
         int generations = 5;
         for (int i = 0; i < generations; i++) {
-//            Thread populationEvolve = new Thread(() -> {
-                    population.evolve();
-//            });
+            population.evolve();
             bestGenome = population.getBestGenome();
             System.out.printf("Generation: %d, Best Fitness: %.4f, Species: %d%n",
                     population.getGeneration(),
@@ -77,8 +77,6 @@ public class TCCMain {
     }
 
     public static void createNewGame() {
-
-        // TCC {
         // Inicia jogo dentro de uma partida
         Badges.loadGlobal();
         Journal.loadGlobal();
@@ -96,6 +94,5 @@ public class TCCMain {
         InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
 
         Game.switchScene( InterlevelScene.class );
-        // }
     }
 }

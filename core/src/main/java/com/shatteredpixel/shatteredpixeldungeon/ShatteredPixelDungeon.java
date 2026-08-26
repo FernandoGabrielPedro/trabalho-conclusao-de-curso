@@ -86,7 +86,8 @@ public class ShatteredPixelDungeon extends Game {
 		Sample.INSTANCE.load( Assets.Sounds.all );
 
 		// TCC - Inicia jogo dentro de uma partida
-		TCCMain.createNewGame();
+		// TCCMain.createNewGame();
+		TCCMain.neatThread.start();
 	}
 
 	@Override
