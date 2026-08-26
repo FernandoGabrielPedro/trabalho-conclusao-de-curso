@@ -188,6 +188,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 
+import fernandog.tcc.TCCMain;
+
 public class Hero extends Char {
 
 	{
@@ -2265,6 +2267,11 @@ public class Hero extends Char {
 			public void call() {
 				GameScene.gameOver();
 				Sample.INSTANCE.play( Assets.Sounds.DEATH );
+				//TCC - Cria um novo jogo imediatamente depois de morrer
+				Thread newThread = new Thread(() -> {
+					TCCMain.createNewGame();
+				});
+				newThread.start();
 			}
 		});
 

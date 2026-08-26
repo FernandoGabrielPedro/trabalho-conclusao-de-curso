@@ -21,25 +21,17 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
-import static com.shatteredpixel.shatteredpixeldungeon.GamesInProgress.MAX_SLOTS;
-
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
-import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.WelcomeScene;
-import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.PlatformSupport;
 
-import java.util.ArrayList;
-
-import fernandog.tcc.NeatXORTest;
+import fernandog.tcc.TCCMain;
 
 public class ShatteredPixelDungeon extends Game {
 
@@ -83,44 +75,18 @@ public class ShatteredPixelDungeon extends Game {
 	public void create() {
 		super.create();
 
-		//TCC - Deleta todos os jogos em progresso
-		for (int i = 1; i <= MAX_SLOTS; i++){
-			GamesInProgress.Info curr = GamesInProgress.check(i);
-			if (curr != null) GamesInProgress.delete(curr.slot);
-		}
-
-		//TCC - Teste XOR
-		NeatXORTest.NeatXORTestFunction();
-
 		updateSystemUI();
 		SPDAction.loadBindings();
-		
+
 		Music.INSTANCE.enable( SPDSettings.music() );
 		Music.INSTANCE.volume( SPDSettings.musicVol()*SPDSettings.musicVol()/100f );
 		Sample.INSTANCE.enable( SPDSettings.soundFx() );
 		Sample.INSTANCE.volume( SPDSettings.SFXVol()*SPDSettings.SFXVol()/100f );
 
 		Sample.INSTANCE.load( Assets.Sounds.all );
-		
-		// TCC {
-		// Inicia jogo dentro de uma partida
-		Badges.loadGlobal();
-		Journal.loadGlobal();
 
-		ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
-		for(int i = 0;i < games.size();i++)
-			GamesInProgress.delete(i);
-
-		GamesInProgress.selectedClass = HeroClass.WARRIOR;
-		GamesInProgress.randomizedClass = false;
-		Dungeon.hero = null;
-		Dungeon.daily = Dungeon.dailyReplay = false;
-		Dungeon.initSeed();
-		ActionIndicator.clearAction();
-		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
-
-		Game.switchScene( InterlevelScene.class );
-		// }
+		// TCC - Inicia jogo dentro de uma partida
+		TCCMain.createNewGame();
 	}
 
 	@Override
