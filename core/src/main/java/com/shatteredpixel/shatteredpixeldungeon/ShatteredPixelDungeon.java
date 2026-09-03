@@ -31,7 +31,8 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.PlatformSupport;
 
-import fernandog.tcc.TCCMain;
+import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.PixelDungeonNEAT;
 
 public class ShatteredPixelDungeon extends Game {
 
@@ -48,21 +49,6 @@ public class ShatteredPixelDungeon extends Game {
 	
 	public ShatteredPixelDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? WelcomeScene.class : sceneClass, platform );
-
-		//TCC - TESTE
-//		super( InterlevelScene.class, platform );
-//		Badges.loadGlobal();
-//		Journal.loadGlobal();
-
-//		ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
-//		for(int i = 0;i < games.size();i++)
-//			GamesInProgress.delete(i);
-
-//		Dungeon.hero = null;
-//		Dungeon.daily = Dungeon.dailyReplay = false;
-//		Dungeon.initSeed();
-//		ActionIndicator.clearAction();
-//		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
 
 		//pre-v3.3.0
 		com.watabou.utils.Bundle.addAlias(
@@ -86,8 +72,7 @@ public class ShatteredPixelDungeon extends Game {
 		Sample.INSTANCE.load( Assets.Sounds.all );
 
 		// TCC - Inicia jogo dentro de uma partida
-		// TCCMain.createNewGame();
-		TCCMain.neatThread.start();
+		PixelDungeonNEAT.neatThread.start();
 	}
 
 	@Override

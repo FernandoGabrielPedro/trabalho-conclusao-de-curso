@@ -1,6 +1,30 @@
 package fernandog.tcc;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.SupplyRation;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
+import com.watabou.input.KeyEvent;
+import com.watabou.noosa.Game;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 
 import jneat.config.NEATConfig;
 import jneat.core.Genome;
@@ -8,18 +32,22 @@ import jneat.evolution.FitnessEvaluator;
 import jneat.network.NeuralNetwork;
 
 public class PixelDungeonEvaluator implements FitnessEvaluator {
-    private final double[][] inputs = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
-    private final double[][] outputs = {{0}, {1}, {1}, {0}};
-
     private final NEATConfig config;
 
     public PixelDungeonEvaluator(NEATConfig config) {
         this.config = config;
     }
 
+    public final static Object gameInProgressLock = new Object();
+    public final static Object inputProcessingSync = new Object();
+    public static boolean gameInProgress = false;
+    public static double fitness = 0.0;
+
     @Override
     public void evaluatePopulation(List<Genome> population) {
+        SPDSettings.customSeed(generateRandomSeed());
         for (Genome genome : population) {
+            fitness = 0;
             NeuralNetwork net;
             try {
                 // This is where the exception occurs
@@ -32,26 +60,192 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
                 throw e;
             }
 
-            TCCMain.createNewGame();
-            TCCMain.gameInProgress = true;
-            //Aqui vai a lógica da criação de instância de jogo
+            //
+            createNewGame();
             try {
-                synchronized (TCCMain.gameInProgressLock) {
-                    while (TCCMain.gameInProgress) {
-                        TCCMain.gameInProgressLock.wait();
-                        System.out.println("DESTRANCADO");
+                synchronized (Thread.currentThread()) {
+                    Thread.currentThread().wait(1000);
+                }
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            gameInProgress = true;
+                while (gameInProgress) {
+                    synchronized (inputProcessingSync) {
+                        try {
+                            inputProcessingSync.wait(500);
+                        } catch (InterruptedException e) {
+                            System.out.println("Deu erro??");
+                            e.printStackTrace();
+                        }
+                    }
+
+                    if (gameInProgress) {
+                        double[] networkOutput = net.activate(generateInputs());
+                        executeOutput(networkOutput);
                     }
                 }
-            } catch(Exception e) { }
-
-//            double error = 0.0;
-//            for (int i = 0; i < inputs.length; i++) {
-//                double[] networkOutput = net.activate(inputs[i]);
-//                error += Math.pow(outputs[i][0] - networkOutput[0], 2);
-//            }
-            double fitness = 0.0;
             genome.setFitness(fitness);
         }
     }
 
+    public double[] generateInputs() {
+        List<Double> inputsList = new ArrayList<Double>();
+
+        //POS aumenta linearmente para X e dá a volta quando Y
+        int heroPosX = Dungeon.hero.pos % Dungeon.level.height();
+        int heroPosY = (Dungeon.hero.pos - heroPosX) / Dungeon.level.height();
+
+        //Adiciona quadrados Adjascentes
+        for(int y = heroPosY-3; y <= heroPosY+3; y++) {
+            for(int x = heroPosX - 3; x <= heroPosX+3; x++) {
+                inputsList.add(serializeTileToDouble(generateTileObject(x, y)));
+            }
+        }
+        //Adiciona outros status
+        inputsList.add((double) Dungeon.hero.HT); //Vida Total
+        inputsList.add((double) Dungeon.hero.HP); //Vida Atual
+        inputsList.add((double) Dungeon.hero.STR()); //Força
+        inputsList.add((double) Dungeon.hero.belongings.attackingWeapon().damageRoll(Dungeon.hero)); //Val. ataque da arma
+        inputsList.add((double) Dungeon.hero.belongings.armor().DRMax()); //Val. defesa da armadura
+        inputsList.add((double) ((Dungeon.hero.belongings.getItem(Food.class) != null) ? Dungeon.hero.belongings.getItem(Food.class).quantity() : 0)); //Quantidade de alimento
+        inputsList.add((double) ((Dungeon.hero.belongings.getItem(PotionOfHealing.class) != null) ? Dungeon.hero.belongings.getItem(PotionOfHealing.class).quantity() : 0)); //Quantidade de poções de cura
+        inputsList.add((double) ((Dungeon.hero.belongings.getItem(Waterskin.class) != null) ? Dungeon.hero.belongings.getItem(Waterskin.class).getVolume() : 0)); //Quantidade de dewdrops
+
+        double[] inputs = new double[inputsList.size()];
+        for(int i = 0; i < inputsList.size(); i++)
+            inputs[i] = inputsList.get(i);
+        return inputs;
+    }
+
+    public void executeOutput(double[] outputs) {
+        //Outputs mostram o valor de todos os nós,
+        //Encontra a posição do nó com maior valor e executa uma ação
+
+        int outputsResult = 0;
+        for (int i = 1; i < outputs.length; i++)
+            if (outputs[i] > outputs[outputsResult])
+                outputsResult = i;
+
+        System.out.println(Arrays.toString(outputs));
+        System.out.println("Node que saiu: " + outputsResult);
+
+        switch(outputsResult) {
+            case 0: executeMovementInput(45); break; //Q -> Noroeste
+            case 1: executeMovementInput(51); break; //W -> Norte
+            case 2: executeMovementInput(33); break; //E -> Nordeste
+            case 3: executeMovementInput(29); break; //A -> Oeste
+            case 4: executeMovementInput(47); break; //S -> Esperar / Pegar item
+            case 5: executeMovementInput(32); break; //D -> Leste
+            case 6: executeMovementInput(54); break; //Z -> Sudoeste
+            case 7: executeMovementInput(52); break; //X -> Sul
+            case 8: executeMovementInput(31); break; //C -> Sudeste
+
+            //TCC TODO Implementar outros outputs:
+            //--Comer Alimento
+            //--Usar poção de vida
+            //--Usar waterskin
+//            case 9:
+//                Dungeon.hero.belongings.getItem(SupplyRation.class);
+//                Dungeon.hero.belongings.
+//                break;
+        }
+    }
+
+    public void executeMovementInput(int keycode) {
+        KeyEvent.addKeyEvent( new KeyEvent(keycode, true ) );
+        KeyEvent.addKeyEvent( new KeyEvent(keycode, false ) );
+    }
+
+    public String generateRandomSeed() {
+        int leftLimit = 48; // numeral '0'
+        int rightLimit = 122; // letter 'z'
+        int targetStringLength = 20;
+        Random random = new Random();
+
+        String generatedString = random.ints(leftLimit, rightLimit + 1)
+                .filter(i -> (i <= 57 || i >= 65) && (i <= 90 || i >= 97))
+                .limit(targetStringLength)
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+                .toString();
+
+        System.out.println(generatedString);
+        return generatedString;
+    }
+
+    public PixelDungeonTile generateTileObject(int posX, int posY) {
+        PixelDungeonTile tile = new PixelDungeonTile();
+
+        tile.posX = posX;
+        tile.posY = posY;
+        tile.linearPos = Dungeon.level.height() * tile.posY + tile.posX;
+
+        //As vezes dá out of bounds??
+
+        tile.heroFOV = Dungeon.level.heroFOV[tile.linearPos];
+        tile.mapped = Dungeon.level.mapped[tile.linearPos];
+        tile.pit = Dungeon.level.pit[tile.linearPos];
+        tile.passable = Dungeon.level.passable[tile.linearPos];
+        tile.solid = Dungeon.level.solid[tile.linearPos];
+        tile.water = Dungeon.level.water[tile.linearPos];
+
+        if(Dungeon.level.traps.valueList().stream().anyMatch(trap -> trap.pos == tile.linearPos))
+            tile.trap = true;
+
+        if(Dungeon.level.mobs.stream().anyMatch(mob -> mob.pos == tile.linearPos))
+            tile.mob = generateSerializableMob(Dungeon.level.mobs.stream().filter(mob -> mob.pos == tile.linearPos).findFirst().get());
+
+        return tile;
+    }
+
+    public SerializableMob generateSerializableMob(Mob mob) {
+        SerializableMob newMob = new SerializableMob();
+
+        newMob.HT = mob.HT;
+        newMob.HP = mob.HP;
+        newMob.Alignment = mob.alignment.ordinal();
+        newMob.paralysed = mob.paralysed;
+        newMob.rooted = mob.rooted;
+        newMob.flying = mob.flying;
+        newMob.invisible = mob.invisible;
+
+        return newMob;
+    }
+
+    public double serializeTileToDouble(PixelDungeonTile tile) {
+        double tileDouble = 0;
+        try {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            ObjectOutputStream oos = new ObjectOutputStream(bos);
+            oos.writeObject(tile);
+            byte[] bytes = bos.toByteArray();
+            bos.close();
+            oos.close();
+            tileDouble = ByteBuffer.wrap(bytes).getDouble();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return tileDouble;
+    }
+
+    public static void createNewGame() {
+        // Inicia jogo dentro de uma partida
+        Badges.loadGlobal();
+        Journal.loadGlobal();
+
+        ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
+        for(int i = 0;i < games.size();i++)
+            GamesInProgress.delete(i);
+
+        GamesInProgress.selectedClass = HeroClass.WARRIOR;
+        GamesInProgress.randomizedClass = false;
+        Dungeon.hero = null;
+        Dungeon.daily = Dungeon.dailyReplay = false;
+        Dungeon.initSeed();
+        ActionIndicator.clearAction();
+        InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+
+        Game.switchScene( InterlevelScene.class );
+    }
 }

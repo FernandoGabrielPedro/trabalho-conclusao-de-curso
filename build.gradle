@@ -19,9 +19,9 @@ allprojects {
 
         appJavaCompatibility = JavaVersion.VERSION_16
 
-        appAndroidCompileSDK = 36   //Android 15
-        appAndroidMinSDK = 34       //Android 5.0
-        appAndroidTargetSDK = 36    //Android 15
+        appAndroidCompileSDK = 37   //Android 15
+        appAndroidMinSDK = 37       //Android 5.0
+        appAndroidTargetSDK = 37    //Android 15
 
         gdxVersion = '1.14.0'
         gdxControllersVersion = '2.2.4'

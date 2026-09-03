@@ -34,6 +34,8 @@ import com.watabou.utils.SparseArray;
 
 import java.util.HashSet;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+
 public abstract class Actor implements Bundlable {
 	
 	public static final float TICK	= 1f;
@@ -303,9 +305,9 @@ public abstract class Actor implements Bundlable {
 
 			if (!doNext){
 				synchronized (Thread.currentThread()) {
-					
+
 					interrupted = interrupted || Thread.interrupted();
-					
+
 					if (interrupted){
 						current = null;
 						interrupted = false;
@@ -314,9 +316,10 @@ public abstract class Actor implements Bundlable {
 					//signals to the gamescene that actor processing is finished for now
 					Thread.currentThread().notify();
 
-					//TCC - Teste de Movimentação 2 (FUNCIONANDO)
-//					testemovimentacao.t = new Thread(testemovimentacao.runnable);
-//					testemovimentacao.t.start();
+					//TCC - Sinaliza que agente pode realizar input
+					synchronized (PixelDungeonEvaluator.inputProcessingSync) {
+						PixelDungeonEvaluator.inputProcessingSync.notify();
+					}
 					//
 					
 					try {
@@ -324,12 +327,6 @@ public abstract class Actor implements Bundlable {
 					} catch (InterruptedException e) {
 						interrupted = true;
 					}
-
-					// TCC - Adicionar lógica aqui
-//					testemovimentacao.Execute();
-//					KeyEvent.addKeyEvent( new KeyEvent( 22, true ) );
-//                    testemovimentacao.ExecuteMov();
-					//
 				}
 			}
 

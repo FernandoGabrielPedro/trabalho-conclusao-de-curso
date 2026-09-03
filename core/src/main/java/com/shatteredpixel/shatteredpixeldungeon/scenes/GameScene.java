@@ -154,6 +154,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Locale;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+
 public class GameScene extends PixelScene {
 
 	static GameScene scene;
@@ -1532,6 +1534,11 @@ public class GameScene extends PixelScene {
 				restart.bottom() + 2
 		);
 		scene.add(menu);
+		//TCC - Quando game over, faz perder 100 de fitness e sinaliza fim de jogo
+		synchronized (PixelDungeonEvaluator.gameInProgressLock) {
+			PixelDungeonEvaluator.gameInProgress = false;
+			PixelDungeonEvaluator.gameInProgressLock.notify();
+		}
 	}
 	
 	public static void bossSlain() {

@@ -188,8 +188,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 
-import fernandog.tcc.TCCMain;
-
 public class Hero extends Char {
 
 	{
@@ -1793,6 +1791,9 @@ public class Hero extends Char {
 			if (Actor.findChar( target ) == null) {
 				if (Dungeon.level.passable[target] || Dungeon.level.avoid[target]) {
 					step = target;
+				//TCC - Perde a rodada se andar em direção à parede
+				} else {
+					rest(false);
 				}
 				if (walkingToVisibleTrapInFog
 						&& Dungeon.level.traps.get(target) != null
@@ -2267,16 +2268,6 @@ public class Hero extends Char {
 			public void call() {
 				GameScene.gameOver();
 				Sample.INSTANCE.play( Assets.Sounds.DEATH );
-
-				//TCC - Cria um novo jogo imediatamente depois de morrer
-//				Thread newThread = new Thread(() -> {
-//					TCCMain.createNewGame();
-//				});
-//				newThread.start();
-				synchronized (TCCMain.gameInProgressLock) {
-					TCCMain.gameInProgress = false;
-					TCCMain.gameInProgressLock.notify();
-				}
 			}
 		});
 

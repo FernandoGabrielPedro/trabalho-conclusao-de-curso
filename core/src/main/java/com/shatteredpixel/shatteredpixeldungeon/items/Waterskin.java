@@ -56,6 +56,9 @@ public class Waterskin extends Item {
 
 	private int volume = 0;
 
+	//TCC - Pega o volume da waterskin
+	public int getVolume() {return volume;}
+
 	private static final String VOLUME	= "volume";
 
 	@Override

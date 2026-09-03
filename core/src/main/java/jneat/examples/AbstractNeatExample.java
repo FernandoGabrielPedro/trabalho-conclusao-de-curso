@@ -18,6 +18,8 @@ import java.util.Date;
 import java.util.Objects;
 import java.util.Random;
 
+//TCC - Removido usos de Visualizers e JFrame pois não é compatível no Android Studio
+//TCC TODO - Fazer um visualizador com outro framework??
 /**
  * An abstract base class for running NEAT experiments.
  * <p>
@@ -36,7 +38,7 @@ import java.util.Random;
  */
 public abstract class AbstractNeatExample {
 
-    protected VisualizerFrame topologyVisualizer;
+//    protected VisualizerFrame topologyVisualizer;
     protected Genome allTimeBest;
 
     // --- Abstract Methods (Must be implemented by subclasses) ---
@@ -113,7 +115,7 @@ public abstract class AbstractNeatExample {
      */
     protected void onNewAllTimeBest(Genome newBest, NEATConfig config) {
         System.out.println("New all-time best fitness found!");
-        this.topologyVisualizer.updateVisuals(newBest);
+//        this.topologyVisualizer.updateVisuals(newBest);
 
         if (config.isSaveEveryChampion()) {
             System.out.println("Saving new champion to file...");
@@ -172,7 +174,7 @@ public abstract class AbstractNeatExample {
         // 3. Update topology visualizer with the loaded genome
         System.out.println("\n--- Loaded Genome Topology ---");
         System.out.println(demoGenome.getTopologyString());
-        topologyVisualizer.updateVisuals(demoGenome);
+//        topologyVisualizer.updateVisuals(demoGenome);
 
         // 4. Run the demonstration
         System.out.println("\n--- Starting Demonstration ---");
@@ -186,7 +188,7 @@ public abstract class AbstractNeatExample {
         // This method now contains the original logic from the run() method.
 
         // 1. Setup
-        setupVisualizers();
+//        setupVisualizers();
         Genome seedGenome = loadSeedGenomeFromArgs(args);
         NEATConfig config = createNeatConfig();
         FitnessEvaluator fitnessEvaluator = createFitnessEvaluator(config);
@@ -198,7 +200,7 @@ public abstract class AbstractNeatExample {
             allTimeBest = seedGenome.copy();
             population.getInnovationTracker().primeFromPopulation(population.getGenomes());
             System.out.println("Initializing visualizer with seed genome topology.");
-            topologyVisualizer.updateVisuals(allTimeBest);
+//            topologyVisualizer.updateVisuals(allTimeBest);
         }
 
         // 2. Evolution Loop
@@ -238,7 +240,7 @@ public abstract class AbstractNeatExample {
             System.out.println(finalGenome.getTopologyString());
 
             saveGenomeToFile(finalGenome);
-            topologyVisualizer.updateVisuals(finalGenome);
+//            topologyVisualizer.updateVisuals(finalGenome);
 
             System.out.println("\n--- Demonstrating All-Time Best Genome ---");
             demonstrate(finalGenome, config);
@@ -248,8 +250,8 @@ public abstract class AbstractNeatExample {
     }
 
     private void setupVisualizers() {
-        this.topologyVisualizer = new VisualizerFrame("Live Champion Topology");
-        this.topologyVisualizer.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+//        this.topologyVisualizer = new VisualizerFrame("Live Champion Topology");
+//        this.topologyVisualizer.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setupProblemSpecificVisualizers(); // Call hook for subclasses
     }
 
