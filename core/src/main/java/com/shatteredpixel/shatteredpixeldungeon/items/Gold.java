@@ -36,6 +36,9 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.TabelaFitness;
+
 public class Gold extends Item {
 
 	{
@@ -72,6 +75,9 @@ public class Gold extends Item {
 		
 		Sample.INSTANCE.play( Assets.Sounds.GOLD, 1, 1, Random.Float( 0.9f, 1.1f ) );
 		updateQuickslot();
+
+		//TCC - fitness moeda
+		PixelDungeonEvaluator.fitness += quantity * TabelaFitness.fitModColetarMoedas;
 		
 		return true;
 	}

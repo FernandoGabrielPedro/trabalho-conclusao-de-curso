@@ -32,6 +32,7 @@ import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 
 import fernandog.tcc.PixelDungeonEvaluator;
@@ -147,6 +148,8 @@ public abstract class Actor implements Bundlable {
 	// **********************
 	
 	private static HashSet<Actor> all = new HashSet<>();
+	//TCC
+	public static Object[] getAll() {return all.toArray();}
 	private static HashSet<Char> chars = new HashSet<>();
 	private static volatile Actor current;
 

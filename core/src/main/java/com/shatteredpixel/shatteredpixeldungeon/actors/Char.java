@@ -162,6 +162,9 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.TabelaFitness;
+
 public abstract class Char extends Actor {
 	
 	public int pos = 0;
@@ -517,6 +520,13 @@ public abstract class Char extends Actor {
 			}
 
 			enemy.damage( effectiveDamage, this );
+			//TCC
+			// Se o herói recebe dano, perde fitness
+			//Se o inimigo recebe dano, ganha fitness
+			if(this == Dungeon.hero)
+				PixelDungeonEvaluator.fitness += effectiveDamage * TabelaFitness.fitModDano;
+			else
+				PixelDungeonEvaluator.fitness += effectiveDamage * TabelaFitness.fitModVidaPerdida;
 
 			if (buff(FireImbue.class) != null)  buff(FireImbue.class).proc(enemy);
 			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
@@ -581,6 +591,8 @@ public abstract class Char extends Actor {
 					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 					
 				} else if (this == Dungeon.hero) {
+					//TCC - Recebe fitness ao matar um inimigo
+					PixelDungeonEvaluator.fitness += TabelaFitness.fitEliminarInimigo;
 					GLog.i( Messages.capitalize(Messages.get(Char.class, "defeat", enemy.name())) );
 				}
 			}

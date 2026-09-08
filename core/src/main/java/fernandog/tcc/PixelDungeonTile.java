@@ -8,13 +8,14 @@ public class PixelDungeonTile implements Serializable {
     public int linearPos;
     public int posX;
     public int posY;
-    public boolean heroFOV;
-    public boolean mapped;
-    public boolean pit;
-    public boolean passable;
-    public boolean solid;
-    public boolean water;
 
-    public boolean trap = false;
+    public int heroFOV = -1;
+    public int mapped = -1;
+    public int pit = -1;
+    public int passable = -1;
+    public int solid = -1;
+    public int water = -1;
+
+    public int trap = -1;
     public SerializableMob mob = null;
 }

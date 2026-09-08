@@ -40,6 +40,9 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.TabelaFitness;
+
 public class PotionOfHealing extends Potion {
 
 	{
@@ -53,6 +56,8 @@ public class PotionOfHealing extends Potion {
 		identify();
 		cure( hero );
 		heal( hero );
+		//TCC - Fitness de usar pocao
+		PixelDungeonEvaluator.fitness += TabelaFitness.fitUsarPocaoVida;
 	}
 
 	public static void heal( Char ch ){

@@ -30,6 +30,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.TabelaFitness;
+
 public class Healing extends Buff {
 
 	private int healingLeft;
@@ -69,6 +72,9 @@ public class Healing extends Buff {
 		}
 		
 		spend( TICK );
+
+		//TCC - fitness de cura
+		PixelDungeonEvaluator.fitness += healingThisTick() * TabelaFitness.fitModVidaRecuperada;
 		
 		return true;
 	}

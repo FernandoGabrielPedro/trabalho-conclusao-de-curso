@@ -97,6 +97,9 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.TimeZone;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.TabelaFitness;
+
 public class Dungeon {
 
 	//enum of items which have limited spawns, records how many have spawned
@@ -384,6 +387,8 @@ public class Dungeon {
 
 			if (depth > Statistics.deepestFloor && branch == 0) {
 				Statistics.deepestFloor = depth;
+				//TCC - Novo piso mais fundo
+				PixelDungeonEvaluator.fitness += TabelaFitness.fitAvancarNivel;
 
 				if (Statistics.qualifiedForNoKilling) {
 					Statistics.completedWithNoKilling = true;

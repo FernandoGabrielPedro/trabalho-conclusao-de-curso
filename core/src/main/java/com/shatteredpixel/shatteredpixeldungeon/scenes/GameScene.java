@@ -155,6 +155,7 @@ import java.util.Comparator;
 import java.util.Locale;
 
 import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.TabelaFitness;
 
 public class GameScene extends PixelScene {
 
@@ -1535,6 +1536,7 @@ public class GameScene extends PixelScene {
 		);
 		scene.add(menu);
 		//TCC - Quando game over, faz perder 100 de fitness e sinaliza fim de jogo
+		PixelDungeonEvaluator.fitness += TabelaFitness.fitMorrer;
 		synchronized (PixelDungeonEvaluator.gameInProgressLock) {
 			PixelDungeonEvaluator.gameInProgress = false;
 			PixelDungeonEvaluator.gameInProgressLock.notify();

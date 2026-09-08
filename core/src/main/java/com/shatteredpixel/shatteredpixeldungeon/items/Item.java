@@ -35,6 +35,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
@@ -57,6 +59,9 @@ import com.watabou.utils.Reflection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+
+import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.TabelaFitness;
 
 public class Item implements Bundlable {
 
@@ -119,6 +124,9 @@ public class Item implements Bundlable {
 	}
 
 	public final boolean doPickUp( Hero hero ) {
+		//TCC - fitness pegar itens
+		PixelDungeonEvaluator.fitness += TabelaFitness.fitColetarItem;
+
 		return doPickUp( hero, hero.pos );
 	}
 
@@ -128,6 +136,10 @@ public class Item implements Bundlable {
 			GameScene.pickUp( this, pos );
 			Sample.INSTANCE.play( Assets.Sounds.ITEM );
 			hero.spendAndNext( pickupDelay() );
+			//TCC - Faz a poção de vida ir pro quickslot
+			if (this.getClass() == PotionOfHealing.class) {
+				QuickSlotButton.set(1, Dungeon.hero.belongings.getItem(PotionOfHealing.class));
+			}
 			return true;
 			
 		} else {

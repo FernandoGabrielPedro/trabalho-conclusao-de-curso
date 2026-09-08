@@ -123,6 +123,10 @@ public class WndOptions extends Window {
 	}
 	
 	protected void onSelect( int index ) {}
+	//TCC - Interface
+	public void doSelect( int index ) {
+		onSelect(index);
+	}
 
 	protected boolean hasInfo( int index ) {
 		return false;

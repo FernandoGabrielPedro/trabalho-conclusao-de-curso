@@ -3,7 +3,10 @@ package fernandog.tcc;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
@@ -13,6 +16,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 
@@ -24,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 
 import jneat.config.NEATConfig;
@@ -64,16 +70,21 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
             createNewGame();
             try {
                 synchronized (Thread.currentThread()) {
-                    Thread.currentThread().wait(1000);
+                    Thread.currentThread().wait(1500);
                 }
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
+
+            QuickSlotButton.set(0, Dungeon.hero.belongings.getItem(Food.class));
+            //Potion of healing slottada ao pegar (Item.doPickUp)
+            QuickSlotButton.set(2, Dungeon.hero.belongings.getItem(Waterskin.class));
+
             gameInProgress = true;
                 while (gameInProgress) {
                     synchronized (inputProcessingSync) {
                         try {
-                            inputProcessingSync.wait(500);
+                            inputProcessingSync.wait(250);
                         } catch (InterruptedException e) {
                             System.out.println("Deu erro??");
                             e.printStackTrace();
@@ -85,6 +96,7 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
                         executeOutput(networkOutput);
                     }
                 }
+            System.out.println("Fitness: " + fitness);
             genome.setFitness(fitness);
         }
     }
@@ -111,6 +123,12 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
         inputsList.add((double) ((Dungeon.hero.belongings.getItem(Food.class) != null) ? Dungeon.hero.belongings.getItem(Food.class).quantity() : 0)); //Quantidade de alimento
         inputsList.add((double) ((Dungeon.hero.belongings.getItem(PotionOfHealing.class) != null) ? Dungeon.hero.belongings.getItem(PotionOfHealing.class).quantity() : 0)); //Quantidade de poções de cura
         inputsList.add((double) ((Dungeon.hero.belongings.getItem(Waterskin.class) != null) ? Dungeon.hero.belongings.getItem(Waterskin.class).getVolume() : 0)); //Quantidade de dewdrops
+        inputsList.add((double) ((Arrays.stream(Actor.getAll()).anyMatch(o -> o.getClass() == Hunger.class)) ?
+                ((((Hunger) Arrays.stream(Actor.getAll()).filter(o -> o.getClass() == Hunger.class).findFirst().get()).isStarving()) ? 1 : 0)
+                : 0));
+//        inputsList.add((double) Hunger.getLevel() ? 1 : 0);
+
+//        Optional<Object> hunger = Arrays.stream(Actor.getAll()).filter(o -> o.getClass() == Hunger.class).findFirst();
 
         double[] inputs = new double[inputsList.size()];
         for(int i = 0; i < inputsList.size(); i++)
@@ -127,32 +145,42 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
             if (outputs[i] > outputs[outputsResult])
                 outputsResult = i;
 
-        System.out.println(Arrays.toString(outputs));
-        System.out.println("Node que saiu: " + outputsResult);
+//        System.out.println(Arrays.toString(outputs));
+//        System.out.println("Node que saiu: " + outputsResult);
 
         switch(outputsResult) {
-            case 0: executeMovementInput(45); break; //Q -> Noroeste
-            case 1: executeMovementInput(51); break; //W -> Norte
-            case 2: executeMovementInput(33); break; //E -> Nordeste
-            case 3: executeMovementInput(29); break; //A -> Oeste
-            case 4: executeMovementInput(47); break; //S -> Esperar / Pegar item
-            case 5: executeMovementInput(32); break; //D -> Leste
-            case 6: executeMovementInput(54); break; //Z -> Sudoeste
-            case 7: executeMovementInput(52); break; //X -> Sul
-            case 8: executeMovementInput(31); break; //C -> Sudeste
+            case 0: executeKeyInput(45); break; //Q -> Noroeste
+            case 1: executeKeyInput(51); break; //W -> Norte
+            case 2: executeKeyInput(33); break; //E -> Nordeste
+            case 3: executeKeyInput(29); break; //A -> Oeste
+            case 4: executeKeyInput(47); break; //S -> Esperar / Pegar item
+            case 5: executeKeyInput(32); break; //D -> Leste
+            case 6: executeKeyInput(54); break; //Z -> Sudoeste
+            case 7: executeKeyInput(52); break; //X -> Sul
+            case 8: executeKeyInput(31); break; //C -> Sudeste
 
-            //TCC TODO Implementar outros outputs:
-            //--Comer Alimento
-            //--Usar poção de vida
-            //--Usar waterskin
-//            case 9:
-//                Dungeon.hero.belongings.getItem(SupplyRation.class);
-//                Dungeon.hero.belongings.
-//                break;
+            case 9: //1 -> Comer Alimento
+                if (Dungeon.hero.belongings.getItem(Food.class) != null)
+                    executeKeyInput(8);
+                else
+                    executeKeyInput(47); //S -> Esperar / Pegar item
+                break;
+            case 10: //2 -> Usar poção de vida
+                if (Dungeon.hero.belongings.getItem(PotionOfHealing.class) != null)
+                    executeKeyInput(9);
+                else
+                    executeKeyInput(47); //S -> Esperar / Pegar item
+                break;
+            case 11: //3 -> Usar waterskin
+                if (Dungeon.hero.belongings.getItem(Waterskin.class).getVolume() <= 0)
+                    executeKeyInput(10);
+                else
+                    executeKeyInput(47); //S -> Esperar / Pegar item
+                break;
         }
     }
 
-    public void executeMovementInput(int keycode) {
+    public void executeKeyInput(int keycode) {
         KeyEvent.addKeyEvent( new KeyEvent(keycode, true ) );
         KeyEvent.addKeyEvent( new KeyEvent(keycode, false ) );
     }
@@ -180,17 +208,23 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
         tile.posY = posY;
         tile.linearPos = Dungeon.level.height() * tile.posY + tile.posX;
 
-        //As vezes dá out of bounds??
+        if (posX < 0 || posY < 0)
+            return tile;
 
-        tile.heroFOV = Dungeon.level.heroFOV[tile.linearPos];
-        tile.mapped = Dungeon.level.mapped[tile.linearPos];
-        tile.pit = Dungeon.level.pit[tile.linearPos];
-        tile.passable = Dungeon.level.passable[tile.linearPos];
-        tile.solid = Dungeon.level.solid[tile.linearPos];
-        tile.water = Dungeon.level.water[tile.linearPos];
+        if (!Dungeon.level.heroFOV[tile.linearPos]) {
+            tile.heroFOV = 0;
+            return tile;
+        }
+        tile.heroFOV = 1;
+        tile.mapped = Dungeon.level.mapped[tile.linearPos] ? 1 : 0;
+        tile.pit = Dungeon.level.pit[tile.linearPos] ? 1 : 0;
+        tile.passable = Dungeon.level.passable[tile.linearPos] ? 1 : 0;
+        tile.solid = Dungeon.level.solid[tile.linearPos] ? 1 : 0;
+        tile.water = Dungeon.level.water[tile.linearPos] ? 1 : 0;
 
+        tile.trap = 0;
         if(Dungeon.level.traps.valueList().stream().anyMatch(trap -> trap.pos == tile.linearPos))
-            tile.trap = true;
+            tile.trap = 1;
 
         if(Dungeon.level.mobs.stream().anyMatch(mob -> mob.pos == tile.linearPos))
             tile.mob = generateSerializableMob(Dungeon.level.mobs.stream().filter(mob -> mob.pos == tile.linearPos).findFirst().get());
@@ -247,5 +281,9 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
         InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
 
         Game.switchScene( InterlevelScene.class );
+    }
+
+    public static void SelecionarOpcaoTela(WndOptions janela) {
+        janela.doSelect(0);
     }
 }
