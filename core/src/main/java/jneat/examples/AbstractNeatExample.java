@@ -1,12 +1,18 @@
 // File: src/main/java/de/mkoehler/neat/examples/AbstractNeatExample.java
 package jneat.examples;
 
+import fernandog.tcc.NEATNodeGene;
+import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.PixelDungeonNEAT;
 import jneat.config.NEATConfig;
 import jneat.core.Genome;
+import jneat.core.NodeGene;
 import jneat.core.VisualizerFrame;
 import jneat.evolution.FitnessEvaluator;
 import jneat.evolution.GoalEvaluator;
+import jneat.evolution.InnovationTracker;
 import jneat.evolution.Population;
+import jneat.evolution.Species;
 
 import javax.swing.*;
 import java.io.IOException;
@@ -15,7 +21,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 
 //TCC - Removido usos de Visualizers e JFrame pois não é compatível no Android Studio
@@ -39,7 +47,7 @@ import java.util.Random;
 public abstract class AbstractNeatExample {
 
 //    protected VisualizerFrame topologyVisualizer;
-    protected Genome allTimeBest;
+//    protected Genome allTimeBest;
 
     // --- Abstract Methods (Must be implemented by subclasses) ---
 
@@ -193,53 +201,66 @@ public abstract class AbstractNeatExample {
         NEATConfig config = createNeatConfig();
         FitnessEvaluator fitnessEvaluator = createFitnessEvaluator(config);
         GoalEvaluator goalEvaluator = createGoalEvaluator(config);
-        Population population = new Population(config, fitnessEvaluator);
-        seedPopulation(population, seedGenome, config);
+        Population population;
+        if(PixelDungeonNEAT.continuarTreinamentoInterrompido) {
+            population = carregarPopulacaoExistente(config, fitnessEvaluator);
+        } else {
+            population = new Population(config, fitnessEvaluator);
+            seedPopulation(population, seedGenome, config);
+        }
+        assert population != null; //?????
 
         if (seedGenome != null) {
-            allTimeBest = seedGenome.copy();
+            population.allTimeBest = seedGenome.copy();
             population.getInnovationTracker().primeFromPopulation(population.getGenomes());
             System.out.println("Initializing visualizer with seed genome topology.");
 //            topologyVisualizer.updateVisuals(allTimeBest);
         }
 
         // 2. Evolution Loop
-        for (int i = 0; i < maxGenerations; i++) {
+        for (int i = PixelDungeonNEAT.continuarTreinamentoInterrompido ? population.generation : 0;
+                    i < maxGenerations; i++) {
+            PixelDungeonEvaluator.currentGen = i;
+            //TCC - deixar visível a geração atual
             population.evolve();
             Genome bestOfGen = Objects.requireNonNull(population.getBestGenome());
 
             onGenerationComplete(population, bestOfGen);
 
-            boolean newBestFitnessFound = (allTimeBest == null || bestOfGen.getFitness() > allTimeBest.getFitness());
+            boolean newBestFitnessFound = (population.allTimeBest == null || bestOfGen.getFitness() > population.allTimeBest.getFitness());
 
             if (newBestFitnessFound) {
-                allTimeBest = bestOfGen.copy();
-                onNewAllTimeBest(allTimeBest, config);
+                population.allTimeBest = bestOfGen.copy();
+                onNewAllTimeBest(population.allTimeBest, config);
             }
 
             if (goalEvaluator != null && (newBestFitnessFound || population.getGeneration() % goalCheckInterval == 0)) {
                 if (goalEvaluator.isGoalMet(bestOfGen)) {
                     System.out.println("\nSUCCESS! Goal achieved by champion of generation " + population.getGeneration());
-                    allTimeBest = bestOfGen.copy();
+                    population.allTimeBest = bestOfGen.copy();
                     break;
                 } else if (newBestFitnessFound) {
                     System.out.println("...Goal not met yet, continuing evolution.");
                 }
             }
+
+            savePopulationToBackup(population);
+//            Population newpop = loadPopulationFromFile(PixelDungeonNEAT.arquivoTreinamentoInterrompido);
         }
 
         // 3. Post-Evolution
-        if (allTimeBest != null) {
-            Genome finalGenome = allTimeBest;
+        if (population.allTimeBest != null) {
+            Genome finalGenome = population.allTimeBest;
             if (shouldPruneFinalGenome()) {
-                finalGenome = allTimeBest.getAsPruned();
+                finalGenome = population.allTimeBest.getAsPruned();
                 System.out.println("\n--- Pruned Final Genome Topology ---");
             } else {
                 System.out.println("\n--- Final Genome Topology (Unpruned) ---");
             }
             System.out.println(finalGenome.getTopologyString());
 
-            saveGenomeToFile(finalGenome);
+//            saveGenomeToFile(finalGenome);
+            savePopulationToFile(population);
 //            topologyVisualizer.updateVisuals(finalGenome);
 
             System.out.println("\n--- Demonstrating All-Time Best Genome ---");
@@ -305,7 +326,7 @@ public abstract class AbstractNeatExample {
         String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
 
         // 4. Assemble the new filename
-        String filename = String.format("%s_fitness-%d_%s.json", prefix, fitness, timestamp);
+        String filename = String.format("%s_gen_fitness-%d_%s.json", prefix, fitness, timestamp);
 
         try {
             String json = genome.toJsonString();
@@ -314,6 +335,97 @@ public abstract class AbstractNeatExample {
             System.out.println("Successfully saved best genome to: " + path.toAbsolutePath());
         } catch (IOException e) {
             System.err.println("Error saving genome to file: " + e.getMessage());
+        }
+    }
+
+    //TCC - Salva população em JSON
+    private void savePopulationToFile(Population population) {
+        // 1. Get the prefix from the concrete example class
+        String prefix = getGenomeFilePrefix();
+
+        // 2. Get the rounded fitness value
+//        long fitness = Math.round(genome.getFitness());
+
+        // 3. Get the timestamp
+        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+
+        // 4. Assemble the new filename
+        String filename = String.format("%s_pop_fitness_%s.json", prefix, timestamp);
+
+        try {
+            String json = population.toJsonString();
+            Path path = Paths.get(filename);
+            Files.writeString(path, json);
+            System.out.println("Successfully saved population to: " + path.toAbsolutePath());
+        } catch (IOException e) {
+            System.err.println("Error saving population to file: " + e.getMessage());
+        }
+    }
+
+    private void savePopulationToBackup(Population population) {
+        // 1. Get the prefix from the concrete example class
+        String filename = getGenomeFilePrefix() + "_BCKP.json";
+
+        // 2. Get the rounded fitness value
+//        long fitness = Math.round(genome.getFitness());
+
+        // 3. Get the timestamp
+//        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+
+        // 4. Assemble the new filename
+//        String filename = String.format("%s_fitness_%s.json", prefix, timestamp);
+//        String filename = String.format(prefix);
+
+        try {
+            String json = population.toJsonString();
+            Path path = Paths.get(filename);
+            Files.writeString(path, json);
+            System.out.println("Successfully saved population to: " + path.toAbsolutePath());
+        } catch (IOException e) {
+            System.err.println("Error saving population to file: " + e.getMessage());
+        }
+    }
+
+    private Population loadPopulationFromFile(String filePath) {
+        try {
+            String content = Files.readString(Paths.get(filePath));
+            System.out.println("Successfully loaded genome from: " + filePath);
+            return Population.fromJsonString(content);
+        } catch (IOException e) {
+            System.err.println("Error loading genome file: " + e.getMessage());
+            return null;
+        }
+    }
+
+
+    public Population carregarPopulacaoExistente(NEATConfig config, FitnessEvaluator fitnessEvaluator) {
+        Population population = loadPopulationFromFile(PixelDungeonNEAT.arquivoTreinamentoInterrompido);
+
+        population.config = config;
+        population.evaluator = fitnessEvaluator;
+
+        population.allTimeBest = population.getBestGenome();
+
+        organizarGenomasEspecie(population);
+
+        //MUITO ERRADO ABAIXO SOCORR
+//        population.innovationTracker = new InnovationTracker(config.getInputNodes(), config.getOutputNodes());
+
+        return population;
+    }
+
+    public void organizarGenomasEspecie(Population population) {
+        for(Genome g : population.genomes) {
+            for(Map.Entry<Integer, NEATNodeGene> entry : g.getNodesNEAT().entrySet()) {
+                g.nodes.put(entry.getKey(), NEATNodeGene.classToRecord(entry.getValue()));
+            }
+
+            Optional<Species> s = population.species.stream().filter(o -> o.id == g.speciesId).findFirst();
+            if (s.isPresent())
+                s.get().addMember(g);
+//                g.setSpecies(s.get());
+            if (g.speciesRepresentative)
+                s.get().representative = g;
         }
     }
 }

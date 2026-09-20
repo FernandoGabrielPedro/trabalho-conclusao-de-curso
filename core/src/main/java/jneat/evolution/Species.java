@@ -1,17 +1,24 @@
 package jneat.evolution;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jneat.config.NEATConfig;
 import jneat.core.Genome;
+import lombok.ToString;
 
 import java.util.*;
 
+@ToString
 public class Species {
-    private static int nextId = 0;
-    private final int id;
-    private final List<Genome> members = new ArrayList<>();
-    private Genome representative;
-    private double topFitness = 0.0;
-    private int generationsWithoutImprovement = 0;
+    public static int nextId = 0;
+    public int id;
+    @JsonIgnore
+    public List<Genome> members = new ArrayList<>();
+    @JsonIgnore
+    public Genome representative;
+    @JsonIgnore
+    public double topFitness = 0.0;
+    public int generationsWithoutImprovement = 0;
 
     public Species(Genome representative) {
         this.id = nextId++;
@@ -19,8 +26,13 @@ public class Species {
         addMember(representative);
     }
 
+    //TCC
+    public Species() {}
+
     public boolean addMember(Genome genome) {
         members.add(genome);
+        //TCC
+        genome.setSpecies(this);
         return true;
     }
 
@@ -76,7 +88,9 @@ public class Species {
 
     public void reset(Random random) {
         if (!members.isEmpty()) {
+//            this.representative.speciesRepresentative = false;
             this.representative = members.get(random.nextInt(members.size()));
+            this.representative.speciesRepresentative = true;
         }
         members.clear();
         topFitness = 0.0;
@@ -85,5 +99,6 @@ public class Species {
     public List<Genome> getMembers() { return members; }
     public Genome getRepresentative() { return representative; }
     public int getGenerationsWithoutImprovement() { return generationsWithoutImprovement; }
+    @JsonIgnore
     public double getAverageFitness() { return members.stream().mapToDouble(Genome::getFitness).average().orElse(0.0); }
 }

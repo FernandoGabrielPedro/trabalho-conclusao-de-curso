@@ -52,5 +52,8 @@ public class WndMessage extends Window {
 		resize(
 			(int)info.width() + MARGIN * 2,
 			(int)info.height() + MARGIN * 2 );
+
+		//TCC - não exibe mensagens estaticas
+		hide();
 	}
 }

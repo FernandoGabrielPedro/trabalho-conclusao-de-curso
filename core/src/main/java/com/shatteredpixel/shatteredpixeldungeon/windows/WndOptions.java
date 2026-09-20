@@ -29,6 +29,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Image;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+
 public class WndOptions extends Window {
 
 	protected static final int WIDTH_P = 120;
@@ -52,6 +54,11 @@ public class WndOptions extends Window {
 		}
 
 		layoutBody(pos, message, options);
+
+
+		//TCC - indica que janela abriu
+		PixelDungeonEvaluator.window = this;
+		PixelDungeonEvaluator.openedWindow = true;
 	}
 	
 	public WndOptions( String title, String message, String... options ) {
@@ -71,6 +78,11 @@ public class WndOptions extends Window {
 		}
 		
 		layoutBody(pos, message, options);
+
+
+		//TCC - indica que janela abriu
+		PixelDungeonEvaluator.window = this;
+		PixelDungeonEvaluator.openedWindow = true;
 	}
 
 	protected void layoutBody(float pos, String message, String... options){
@@ -126,6 +138,7 @@ public class WndOptions extends Window {
 	//TCC - Interface
 	public void doSelect( int index ) {
 		onSelect(index);
+//		PixelDungeonEvaluator.openedWindow = false;
 	}
 
 	protected boolean hasInfo( int index ) {

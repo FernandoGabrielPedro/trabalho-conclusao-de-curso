@@ -1,23 +1,31 @@
 package jneat.evolution;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jneat.core.ConnectionGene;
 import jneat.core.Genome;
 import jneat.core.NodeGene;
+import lombok.ToString;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@ToString
 public class InnovationTracker {
-    private int nextNodeId;
-    private int nextInnovationNumber;
-    private Map<String, Integer> connectionInnovations;
+    //TCC - publico tentando fazer as coisa
+    public int nextNodeId;
+    public int nextInnovationNumber;
+    public Map<String, Integer> connectionInnovations;
 
     public InnovationTracker(int inputNodes, int outputNodes) {
         this.nextNodeId = inputNodes + outputNodes;
         this.nextInnovationNumber = 0;
         this.connectionInnovations = new HashMap<>();
     }
+
+    //TCC
+    public InnovationTracker() {}
 
     public synchronized int getInnovationNumber(int in, int out) {
         String key = in + "->" + out;
@@ -29,6 +37,7 @@ public class InnovationTracker {
         return innovation;
     }
 
+    @JsonIgnore
     public synchronized int getNodeId() {
         return nextNodeId++;
     }

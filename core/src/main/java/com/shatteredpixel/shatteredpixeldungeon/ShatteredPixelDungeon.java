@@ -72,11 +72,9 @@ public class ShatteredPixelDungeon extends Game {
 		Sample.INSTANCE.load( Assets.Sounds.all );
 
 		// TCC - Inicia jogo dentro do processo do NEAT
-//		PixelDungeonNEAT.testeLerArquivo();
-//		PixelDungeonNEAT.testeArquivo();
-//		PixelDungeonNEAT.neatThread.start();
+		PixelDungeonNEAT.neatThread.start();
 		//TCC - DEBUG - Inicia o jogo em uma partida
-		PixelDungeonEvaluator.createNewGame();
+//		PixelDungeonEvaluator.createNewGame();
 	}
 
 	@Override

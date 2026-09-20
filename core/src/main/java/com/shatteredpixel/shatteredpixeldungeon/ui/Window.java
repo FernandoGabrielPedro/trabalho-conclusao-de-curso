@@ -38,6 +38,8 @@ import com.watabou.utils.Point;
 import com.watabou.utils.RectF;
 import com.watabou.utils.Signal;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+
 public class Window extends Group implements Signal.Listener<KeyEvent> {
 
 	protected int width;
@@ -117,6 +119,10 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 				chrome.width(), chrome.height );
 
 		KeyEvent.addKeyListener( this );
+
+//		//TCC - indica que janela abriu
+//		PixelDungeonEvaluator.window = this;
+//		PixelDungeonEvaluator.openedWindow = true;
 	}
 	
 	public void resize( int w, int h ) {
@@ -197,6 +203,8 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 		if (parent != null) {
 			parent.erase(this);
 		}
+		//TCC - coiso janela
+		PixelDungeonEvaluator.openedWindow = false;
 		destroy();
 	}
 	

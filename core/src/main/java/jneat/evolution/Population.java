@@ -1,24 +1,43 @@
 package jneat.evolution;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import fernandog.tcc.NEATNodeGene;
 import jneat.config.NEATConfig;
 import jneat.core.ConnectionGene;
 import jneat.core.Genome;
 import jneat.core.NodeGene;
 import jneat.core.NodeType;
 import lombok.Getter;
+import lombok.ToString;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
+//@ToString
+@ToString
 public class Population {
-    private final NEATConfig config;
+    @ToString.Exclude
+    @JsonIgnore
+    public NEATConfig config;
     @Getter
-    private final InnovationTracker innovationTracker;
-    private final FitnessEvaluator evaluator;
+//    @JsonIgnore
+    public InnovationTracker innovationTracker;
+    @JsonIgnore
+    public FitnessEvaluator evaluator;
     @Getter
-    private List<Genome> genomes;
-    private List<Species> species;
-    private int generation = 0;
+    public List<Genome> genomes;
+    @Getter
+    public List<Species> species;
+    @JsonIgnore
+    public Genome allTimeBest;
+    @Getter
+    public int generation = 0;
     private final Random random = new Random();
 
     public Population(NEATConfig config, FitnessEvaluator evaluator) {
@@ -28,6 +47,14 @@ public class Population {
         this.genomes = new ArrayList<>();
         this.species = new ArrayList<>();
         initializePopulation();
+    }
+
+    public Population() {
+//        this.config = config;
+//        this.evaluator = evaluator;
+//        this.innovationTracker = new InnovationTracker(config.getInputNodes(), config.getOutputNodes());
+        this.genomes = new ArrayList<>();
+        this.species = new ArrayList<>();
     }
 
     private void initializePopulation() {
@@ -76,6 +103,11 @@ public class Population {
     private void speciate() {
         for (Species s : species) {
             s.reset(random);
+        }
+        for (Genome g : genomes) {
+            if(!g.speciesRepresentative) {
+                g.resetSpecies();
+            }
         }
         for (Genome g : genomes) {
             boolean foundSpecies = false;
@@ -138,9 +170,58 @@ public class Population {
         genomes = nextGeneration.stream().limit(config.getPopulationSize()).collect(Collectors.toList());
     }
 
+    @JsonIgnore
     public Genome getBestGenome() {
         return genomes.stream().max(Comparator.comparingDouble(Genome::getFitness)).orElse(null);
     }
-    public int getGeneration() { return generation; }
+//    @JsonIgnore
+//    public int getGeneration() { return generation; }
+    @JsonIgnore
     public int getSpeciesCount() { return species.size(); }
+
+    //TCC - Salva população em JSON
+    /**
+     * Serializes the current Genome object into a pretty-printed JSON string.
+     * @return A JSON string representation of the genome.
+     */
+    public String toJsonString() {
+        try {
+
+            for(Genome g : this.genomes) {
+                for(Map.Entry<Integer, NodeGene> entry : g.getNodes().entrySet()) {
+                    g.nodesNEAT.put(entry.getKey(), NEATNodeGene.recordToClass(entry.getValue()));
+                }
+            }
+
+            ObjectMapper mapper = new ObjectMapper();
+            // Use a "pretty printer" to make the JSON human-readable
+            ObjectWriter writer = mapper.writerWithDefaultPrettyPrinter();
+            String popJson = writer.writeValueAsString(this);
+
+//            JsonNode jsonNode = mapper.readTree(popJson);
+//            String updatedPopJson = writer.writeValueAsString(jsonNode);
+
+            return popJson;
+        } catch (JsonProcessingException e) {
+            // In a real application, you might use a proper logger here
+            e.printStackTrace();
+            // Re-throw as a runtime exception to avoid forcing callers to handle it
+            throw new RuntimeException("Error serializing Genome to JSON", e);
+        }
+    }
+
+    /**
+     * Deserializes a Genome object from a JSON string.
+     * @param json The JSON string to parse.
+     * @return A new Genome instance.
+     */
+    public static Population fromJsonString(String json) {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.readValue(json, Population.class);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error deserializing Genome from JSON", e);
+        }
+    }
 }

@@ -4,8 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
+
+import fernandog.tcc.NEATNodeGene;
 import jneat.config.NEATConfig;
 import jneat.evolution.InnovationTracker;
+import jneat.evolution.Species;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -26,16 +29,31 @@ import java.util.TreeMap;
 @Getter
 @ToString
 public class Genome {
-    private final Map<Integer, NodeGene> nodes;
+    @JsonIgnore
+    public Map<Integer, NodeGene> nodes;
+    public Map<Integer, NEATNodeGene> nodesNEAT;
     @Setter
     private Map<Integer, ConnectionGene> connections;
     @Setter
     private double fitness = 0.0;
     @Setter
     private double adjustedFitness = 0.0;
+    //TCC - pra pegar as species do json??
+//    @JsonIgnore
+    public int speciesId = -1;
+    public boolean speciesRepresentative = false;
+    @JsonIgnore
+    private Species species;
+//    public int getSpeciesId() {return species.id;}
+//    @JsonIgnore
+//    public int getSpeciesIdField() {return this.speciesId;}
+    public void setSpecies(Species newSpecies) {this.species = newSpecies; this.speciesId = newSpecies.id;}
+    public void resetSpecies() {this.species = null; this.speciesRepresentative = false; this.speciesId = -1;}
+
 
     public Genome() {
         this.nodes = new HashMap<>();
+        this.nodesNEAT = new HashMap<>();
         this.connections = new TreeMap<>(); // TreeMap ensures connections are sorted by innovation number
     }
 

@@ -933,7 +933,11 @@ public class Dungeon {
 		int pos = l + t * level.width();
 	
 		for (int i = t; i <= b; i++) {
+			//TCC - Teste fitness FOV
+			boolean wasVisited = level.visited[pos];
 			BArray.or( level.visited, level.heroFOV, pos, width, level.visited );
+			boolean isVisited = level.visited[pos];
+			if(!wasVisited && isVisited) PixelDungeonEvaluator.fitness += TabelaFitness.fitExplorarTile;
 			pos+=level.width();
 		}
 

@@ -865,73 +865,78 @@ public class GameScene extends PixelScene {
 			waterOfs = water.offsetY(); //re-assign to account for auto adjust
 		}
 
-		if (!Actor.processing() && Dungeon.hero.isAlive()) {
-			if (actorThread == null || !actorThread.isAlive()) {
-				
-				actorThread = new Thread() {
-					@Override
-					public void run() {
-						Actor.process();
+		//TCC - sempre dá probleminha aqui
+		try {
+			if (!Actor.processing() && Dungeon.hero.isAlive()) {
+				if (actorThread == null || !actorThread.isAlive()) {
+
+					actorThread = new Thread() {
+						@Override
+						public void run() {
+							Actor.process();
+						}
+					};
+
+					//if cpu cores are limited, game should prefer drawing the current frame
+					if (Runtime.getRuntime().availableProcessors() == 1) {
+						actorThread.setPriority(Thread.NORM_PRIORITY - 1);
 					}
-				};
-
-				//if cpu cores are limited, game should prefer drawing the current frame
-				if (Runtime.getRuntime().availableProcessors() == 1) {
-					actorThread.setPriority(Thread.NORM_PRIORITY - 1);
-				}
-				actorThread.setName("SHPD Actor Thread");
-				Thread.currentThread().setName("SHPD Render Thread");
-				Actor.keepActorThreadAlive = true;
-				actorThread.start();
-			} else if (notifyDelay <= 0f) {
-				notifyDelay += 1/60f;
-				synchronized (actorThread) {
-					actorThread.notify();
+					actorThread.setName("SHPD Actor Thread");
+					Thread.currentThread().setName("SHPD Render Thread");
+					Actor.keepActorThreadAlive = true;
+					actorThread.start();
+				} else if (notifyDelay <= 0f) {
+					notifyDelay += 1 / 60f;
+					synchronized (actorThread) {
+						actorThread.notify();
+					}
 				}
 			}
-		}
 
-		if (Dungeon.hero.ready && Dungeon.hero.paralysed == 0) {
-			log.newLine();
-		}
-
-		if (updateTags){
-			tagAttack = attack.active;
-			tagLoot = loot.visible;
-			tagAction = action.visible;
-			tagResume = resume.visible;
-
-			layoutTags();
-
-		} else if (tagAttack != attack.active ||
-				tagLoot != loot.visible ||
-				tagAction != action.visible ||
-				tagResume != resume.visible) {
-
-			boolean tagAppearing = (attack.active && !tagAttack) ||
-									(loot.visible && !tagLoot) ||
-									(action.visible && !tagAction) ||
-									(resume.visible && !tagResume);
-
-			tagAttack = attack.active;
-			tagLoot = loot.visible;
-			tagAction = action.visible;
-			tagResume = resume.visible;
-
-			//if a new tag appears, re-layout tags immediately
-			//otherwise, wait until the hero acts, so as to not suddenly change their position
-			if (tagAppearing)   layoutTags();
-			else                tagDisappeared = true;
-
-		}
-
-		cellSelector.enable(Dungeon.hero.ready);
-
-		if (!toDestroy.isEmpty()) {
-			for (Gizmo g : toDestroy) {
-				g.destroy();
+			if (Dungeon.hero.ready && Dungeon.hero.paralysed == 0) {
+				log.newLine();
 			}
-			toDestroy.clear();
+
+			if (updateTags){
+				tagAttack = attack.active;
+				tagLoot = loot.visible;
+				tagAction = action.visible;
+				tagResume = resume.visible;
+
+				layoutTags();
+
+			} else if (tagAttack != attack.active ||
+					tagLoot != loot.visible ||
+					tagAction != action.visible ||
+					tagResume != resume.visible) {
+
+				boolean tagAppearing = (attack.active && !tagAttack) ||
+										(loot.visible && !tagLoot) ||
+										(action.visible && !tagAction) ||
+										(resume.visible && !tagResume);
+
+				tagAttack = attack.active;
+				tagLoot = loot.visible;
+				tagAction = action.visible;
+				tagResume = resume.visible;
+
+				//if a new tag appears, re-layout tags immediately
+				//otherwise, wait until the hero acts, so as to not suddenly change their position
+				if (tagAppearing)   layoutTags();
+				else                tagDisappeared = true;
+
+			}
+
+			cellSelector.enable(Dungeon.hero.ready);
+
+			if (!toDestroy.isEmpty()) {
+				for (Gizmo g : toDestroy) {
+					g.destroy();
+				}
+				toDestroy.clear();
+			}
+		} catch (Exception e) {
+			System.out.println("é galera");
 		}
 	}
 
@@ -1540,7 +1545,14 @@ public class GameScene extends PixelScene {
 		synchronized (PixelDungeonEvaluator.gameInProgressLock) {
 			PixelDungeonEvaluator.gameInProgress = false;
 			PixelDungeonEvaluator.gameInProgressLock.notify();
-		}
+			synchronized (Thread.currentThread()) {
+				try {
+					Thread.currentThread().wait(500);
+				} catch (InterruptedException e) {
+					throw new RuntimeException(e);
+				}
+			}
+        }
 	}
 	
 	public static void bossSlain() {

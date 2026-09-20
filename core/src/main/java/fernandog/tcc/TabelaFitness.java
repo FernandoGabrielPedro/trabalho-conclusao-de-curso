@@ -1,14 +1,15 @@
 package fernandog.tcc;
 
 public class TabelaFitness {
-    public static final int fitAvancarNivel = 100;
-    public static final int fitEliminarInimigo = 50;
-    public static final int fitColetarItem = 15;
-    public static final int fitModColetarMoedas = 5;
-    public static final int fitModDano = 1;
-    public static final int fitModVidaRecuperada = 1;
-    public static final int fitModVidaPerdida = -1;
-    public static final int fitUsarPocaoVida = -10;
-    public static final int fitPisarArmadilha = -25;
-    public static final int fitMorrer = -100;
+    public static final double fitAvancarNivel = 100;
+    public static final double fitEliminarInimigo = 50;
+    public static final double fitColetarItem = 15;
+    public static final double fitModColetarMoedas = 5;
+    public static final double fitExplorarTile = 0.02; //Considerando um quadrado 5x5 como 1 de fitness
+    public static final double fitModDano = 0;
+    public static final double fitModVidaRecuperada = 1;
+    public static final double fitModVidaPerdida = -1;
+    public static final double fitUsarPocaoVida = -10;
+    public static final double fitPisarArmadilha = -25;
+    public static final double fitMorrer = -100;
 }

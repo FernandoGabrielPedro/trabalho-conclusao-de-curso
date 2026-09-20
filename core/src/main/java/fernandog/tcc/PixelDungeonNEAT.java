@@ -23,12 +23,17 @@ import javax.naming.Context;
 import jneat.config.NEATConfig;
 import jneat.core.Genome;
 import jneat.evolution.FitnessEvaluator;
+import jneat.evolution.InnovationTracker;
+import jneat.evolution.Population;
 import jneat.examples.AbstractNeatExample;
 import jneat.network.NeuralNetwork;
 
 public class PixelDungeonNEAT extends AbstractNeatExample {
-    public int populationSize = 1;
-    public int generationSize = 1;
+    public static int populationSize = 1;
+    public static int generationSize = 1;
+
+    public static boolean continuarTreinamentoInterrompido = false;
+    public static String arquivoTreinamentoInterrompido = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/NeatGenomes/PixelDungeonNEAT_BCKP.json";
 
     public static void main() {
         PixelDungeonNEAT pdNeat = new PixelDungeonNEAT();
@@ -42,12 +47,12 @@ public class PixelDungeonNEAT extends AbstractNeatExample {
         return NEATConfig.builder()
                 .inputNodes((7*7) + 9)
                 .outputNodes(12)
-                .populationSize(populationSize) //TCC TODO Alterar para 100
+                .populationSize(populationSize)
                 .startWithFullyConnectedTopology(true)
                 .addConnectionRate(0.4)
                 .addNodeRate(0.25)
                 .weightShiftRate(0.5)
-                //Implementar desabilitar conexão
+                .toggleEnableRate(0.02)
                 //Implementar threshold de especiação
                 .build();
     }
@@ -80,33 +85,4 @@ public class PixelDungeonNEAT extends AbstractNeatExample {
 //                expectedOutput,
 //                (roundedOutput == expectedOutput ? "CORRECT" : "WRONG"));
 //    }
-
-    public static void testeArquivo() {
-        String content = "texto uau";
-//        Path path = Paths.get("/home/fernandog/TCC/PROJETO/GenomasTeste/teste.txt");
-//        Path path = Paths.get("/GenomasTeste/teste.txt");
-//        Path path = Paths.get("teste.txt");
-//        Path path = Paths.get("/home/fernandog/TCC/PROJETO/TCC-shattered-pixel-dungeon/GenomasTeste/teste.txt");
-//        Path path = Paths.get("/data/PixelDungeonNEAT/teste.txt");
-//        Path path = Paths.get("/storage/0000-0000/PixelDungeonNEAT/teste.txt");
-        Path path = Paths.get("/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/teste.txt");
-//        Path path = Paths.get("GenomasTeste/teste.txt");
-//        Path path1 = Paths.get("");
-
-//        File teste = new File("teste.txt");
-//        String testeteste = teste.getAbsolutePath();
-
-        Path abspath = path.toAbsolutePath();
-        String abspathstr = abspath.toString();
-
-        try (
-                BufferedWriter writer = Files.newBufferedWriter(path,
-                        StandardCharsets.UTF_8, StandardOpenOption.CREATE);
-        ) {
-            writer.write(content);
-            writer.flush();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 }

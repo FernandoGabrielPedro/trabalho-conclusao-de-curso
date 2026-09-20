@@ -49,6 +49,8 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
+import fernandog.tcc.PixelDungeonEvaluator;
+
 public class Chasm implements Hero.Doom {
 
 	public static boolean jumpConfirmed = false;
@@ -57,41 +59,47 @@ public class Chasm implements Hero.Doom {
 	public static void heroJump( final Hero hero ) {
 		heroPos = hero.pos;
 		Game.runOnRenderThread(new Callback() {
+			//TCC Gambiarration nesse métod
 			@Override
 			public void call() {
-				GameScene.show(
-						new WndOptions( new Image(Dungeon.level.tilesTex(), 176, 16, 16, 16),
+						WndOptions wnd = new WndOptions( new Image(Dungeon.level.tilesTex(), 176, 16, 16, 16),
 								Messages.get(Chasm.class, "chasm"),
 								Messages.get(Chasm.class, "jump"),
 								Messages.get(Chasm.class, "yes"),
 								Messages.get(Chasm.class, "no") ) {
 
-							private float elapsed = 0f;
+							//TCC - isso aqui tava ATRAPALHANO
+//							private float elapsed = 0f;
 
 							@Override
 							public synchronized void update() {
 								super.update();
-								elapsed += Game.elapsed;
+//								elapsed += Game.elapsed;
 							}
 
 							@Override
 							public void hide() {
-								if (elapsed > 0.2f){
+//								if (elapsed > 0.2f){
 									super.hide();
-								}
+//								}
 							}
 
 							@Override
 							protected void onSelect( int index ) {
-								if (index == 0 && elapsed > 0.2f) {
+//								if (index == 0 && elapsed > 0.2f) {
 									if (Dungeon.hero.pos == heroPos) {
 										jumpConfirmed = true;
 										hero.resume();
 									}
-								}
+//								}
 							}
-						}
-				);
+						};
+
+				GameScene.show(wnd);
+
+				//TCC - indica que janela abriu
+				PixelDungeonEvaluator.window = wnd;
+				PixelDungeonEvaluator.openedWindow = true;
 			}
 		});
 	}

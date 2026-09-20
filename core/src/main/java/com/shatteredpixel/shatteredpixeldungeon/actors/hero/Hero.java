@@ -214,6 +214,8 @@ public class Hero extends Char {
 	private int defenseSkill = 5;
 
 	public boolean ready = false;
+	//TCC
+	public boolean lastReady = false;
 	public boolean damageInterrupt = true;
 	public HeroAction curAction = null;
 	public HeroAction lastAction = null;
@@ -919,12 +921,19 @@ public class Hero extends Char {
 			} else {
 				actResult = false;
 			}
+
+			//Se teve uma ação e não teve efeito descansa um turno
+			if (!actResult && ready && lastReady) {
+				rest(false);
+			}
 		}
 		
 		if(hasTalent(Talent.BARKSKIN) && Dungeon.level.map[pos] == Terrain.FURROWED_GRASS){
 			Barkskin.conditionallyAppend(this, (lvl*pointsInTalent(Talent.BARKSKIN))/2, 1 );
 		}
-		
+
+		lastReady = ready;
+
 		return actResult;
 	}
 	
@@ -1792,8 +1801,8 @@ public class Hero extends Char {
 				if (Dungeon.level.passable[target] || Dungeon.level.avoid[target]) {
 					step = target;
 				//TCC - Perde a rodada se andar em direção à parede
-				} else {
-					rest(false);
+//				} else {
+//					rest(false);
 				}
 				if (walkingToVisibleTrapInFog
 						&& Dungeon.level.traps.get(target) != null

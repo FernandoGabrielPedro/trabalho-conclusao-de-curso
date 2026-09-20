@@ -275,4 +275,12 @@ public class NEATConfig {
      * </ul>
      */
     @Builder.Default private DoubleUnaryOperator outputActivationFunction = ActivationFunction.SIGMOID;
+
+    //TCC - Ajustes necessários no algoritmo
+
+    /**
+     * Threshold de especiação
+     * Ou seja, quantidade máxima de espécies existentes em uma mesma geração
+     */
+    @Builder.Default public int speciesThreshold = 4;
 }

@@ -14,13 +14,16 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.SupplyRation;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 
+import java.awt.event.KeyListener;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
@@ -47,11 +50,17 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
     public final static Object gameInProgressLock = new Object();
     public final static Object inputProcessingSync = new Object();
     public static boolean gameInProgress = false;
+//    public static boolean pause = false;
     public static double fitness = 0.0;
+
+    public static WndOptions window;
+    public static boolean openedWindow = false;
+    public static int currentGen = 0;
 
     @Override
     public void evaluatePopulation(List<Genome> population) {
-        SPDSettings.customSeed(generateRandomSeed());
+        int agtNumber = 0;
+//        SPDSettings.customSeed(generateRandomSeed());
         for (Genome genome : population) {
             fitness = 0;
             NeuralNetwork net;
@@ -68,36 +77,60 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 
             //
             createNewGame();
-            try {
-                synchronized (Thread.currentThread()) {
-                    Thread.currentThread().wait(1500);
-                }
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+            while (Dungeon.level == null || Dungeon.hero == null) {
+                delayInputProcessing(1000);
             }
+//            try {
+//                synchronized (Thread.currentThread()) {
+//                    Thread.currentThread().wait(2000);
+//                }
+//            } catch (InterruptedException e) {
+//                throw new RuntimeException(e);
+//            }
+
+//            Thread bumbum = new Thread(PixelDungeonEvaluator::testeChasm);
+//            bumbum.start();
+
+//            testePosicaoTamanhoEtc();
+//            testeChasm();
 
             QuickSlotButton.set(0, Dungeon.hero.belongings.getItem(Food.class));
             //Potion of healing slottada ao pegar (Item.doPickUp)
             QuickSlotButton.set(2, Dungeon.hero.belongings.getItem(Waterskin.class));
 
             gameInProgress = true;
-                while (gameInProgress) {
-                    synchronized (inputProcessingSync) {
-                        try {
-                            inputProcessingSync.wait(250);
-                        } catch (InterruptedException e) {
-                            System.out.println("Deu erro??");
-                            e.printStackTrace();
-                        }
-                    }
+            while (gameInProgress) {
+                delayInputProcessing(50);
 
-                    if (gameInProgress) {
-                        double[] networkOutput = net.activate(generateInputs());
-                        executeOutput(networkOutput);
-                    }
+                while (openedWindow) {
+                    delayInputProcessing(500);
+                    window.doSelect(0);
+                    delayInputProcessing(500);
+                    openedWindow = false;
                 }
-            System.out.println("Fitness: " + fitness);
+
+                while (Dungeon.level == null) {
+                    delayInputProcessing(1000);
+                }
+
+                if (gameInProgress) {
+                    double[] networkOutput = net.activate(generateInputs());
+                    executeOutput(networkOutput);
+                }
+            }
+            System.out.println("Gen: " + currentGen + "\nAgt: " + agtNumber + "\nFit: " + fitness);
             genome.setFitness(fitness);
+            agtNumber++;
+        }
+    }
+
+    public static void delayInputProcessing(int ms) {
+        synchronized (inputProcessingSync) {
+            try {
+                inputProcessingSync.wait(ms);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -105,8 +138,8 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
         List<Double> inputsList = new ArrayList<Double>();
 
         //POS aumenta linearmente para X e dá a volta quando Y
-        int heroPosX = Dungeon.hero.pos % Dungeon.level.height();
-        int heroPosY = (Dungeon.hero.pos - heroPosX) / Dungeon.level.height();
+        int heroPosX = Dungeon.hero.pos % Dungeon.level.width();
+        int heroPosY = (Dungeon.hero.pos - heroPosX) / Dungeon.level.width();
 
         //Adiciona quadrados Adjascentes
         for(int y = heroPosY-3; y <= heroPosY+3; y++) {
@@ -125,10 +158,7 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
         inputsList.add((double) ((Dungeon.hero.belongings.getItem(Waterskin.class) != null) ? Dungeon.hero.belongings.getItem(Waterskin.class).getVolume() : 0)); //Quantidade de dewdrops
         inputsList.add((double) ((Arrays.stream(Actor.getAll()).anyMatch(o -> o.getClass() == Hunger.class)) ?
                 ((((Hunger) Arrays.stream(Actor.getAll()).filter(o -> o.getClass() == Hunger.class).findFirst().get()).isStarving()) ? 1 : 0)
-                : 0));
-//        inputsList.add((double) Hunger.getLevel() ? 1 : 0);
-
-//        Optional<Object> hunger = Arrays.stream(Actor.getAll()).filter(o -> o.getClass() == Hunger.class).findFirst();
+                : 0)); //Boolean de fome
 
         double[] inputs = new double[inputsList.size()];
         for(int i = 0; i < inputsList.size(); i++)
@@ -172,7 +202,7 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
                     executeKeyInput(47); //S -> Esperar / Pegar item
                 break;
             case 11: //3 -> Usar waterskin
-                if (Dungeon.hero.belongings.getItem(Waterskin.class).getVolume() <= 0)
+                if (Dungeon.hero.belongings.getItem(Waterskin.class).getVolume() > 0)
                     executeKeyInput(10);
                 else
                     executeKeyInput(47); //S -> Esperar / Pegar item
@@ -208,7 +238,7 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
         tile.posY = posY;
         tile.linearPos = Dungeon.level.height() * tile.posY + tile.posX;
 
-        if (posX < 0 || posY < 0)
+        if (posX < 0 || posY < 0 || posX >= Dungeon.level.width() || posY >= Dungeon.level.height() || tile.linearPos >= Dungeon.level.length())
             return tile;
 
         if (!Dungeon.level.heroFOV[tile.linearPos]) {
@@ -265,6 +295,15 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 
     public static void createNewGame() {
         // Inicia jogo dentro de uma partida
+
+        try {
+            synchronized (Thread.currentThread()) {
+                Thread.currentThread().wait(2000);
+            }
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
         Badges.loadGlobal();
         Journal.loadGlobal();
 
@@ -281,6 +320,13 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
         InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
 
         Game.switchScene( InterlevelScene.class );
+    }
+
+    //Ficará aqui pra aprender com os erros do passado
+    public static void testePosicaoTamanhoEtc() {
+        int heroPosX = Dungeon.hero.pos % Dungeon.level.width();
+        int heroPosY = (Dungeon.hero.pos - heroPosX) / Dungeon.level.width();
+        int linearPos = Dungeon.level.height() * heroPosY + heroPosX;
     }
 
     public static void SelecionarOpcaoTela(WndOptions janela) {
