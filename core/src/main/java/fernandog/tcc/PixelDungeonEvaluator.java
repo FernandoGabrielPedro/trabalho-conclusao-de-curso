@@ -3,36 +3,28 @@ package fernandog.tcc;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
-import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
-import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
-import com.shatteredpixel.shatteredpixeldungeon.items.food.SupplyRation;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
-import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
-import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 
-import java.awt.event.KeyListener;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 
 import jneat.config.NEATConfig;
@@ -50,12 +42,16 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
     public final static Object gameInProgressLock = new Object();
     public final static Object inputProcessingSync = new Object();
     public static boolean gameInProgress = false;
-//    public static boolean pause = false;
     public static double fitness = 0.0;
 
     public static WndOptions window;
     public static boolean openedWindow = false;
     public static int currentGen = 0;
+
+    public static int lastHeroPos;
+    public static int turnsSpentSamePos = 0;
+    
+    public static ScreenshotUtilInterface screenshotUtil;
 
     @Override
     public void evaluatePopulation(List<Genome> population) {
@@ -80,27 +76,27 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
             while (Dungeon.level == null || Dungeon.hero == null) {
                 delayInputProcessing(1000);
             }
-//            try {
-//                synchronized (Thread.currentThread()) {
-//                    Thread.currentThread().wait(2000);
-//                }
-//            } catch (InterruptedException e) {
-//                throw new RuntimeException(e);
-//            }
-
-//            Thread bumbum = new Thread(PixelDungeonEvaluator::testeChasm);
-//            bumbum.start();
-
-//            testePosicaoTamanhoEtc();
-//            testeChasm();
 
             QuickSlotButton.set(0, Dungeon.hero.belongings.getItem(Food.class));
             //Potion of healing slottada ao pegar (Item.doPickUp)
             QuickSlotButton.set(2, Dungeon.hero.belongings.getItem(Waterskin.class));
 
             gameInProgress = true;
+            turnsSpentSamePos = 0;
+//            while (testeAndroid)
+            delayInputProcessing(2000);
+            screenshotUtil.gerarScreenshot();
             while (gameInProgress) {
-                delayInputProcessing(50);
+                delayInputProcessing(100);
+//                Bitmap teste;
+
+//                Dungeon.
+//                testeAndroid.gerarScreenshotScreenshotty();
+
+                if(Dungeon.hero.pos == lastHeroPos)
+                    turnsSpentSamePos++;
+                else
+                    turnsSpentSamePos = 0;
 
                 while (openedWindow) {
                     delayInputProcessing(500);
@@ -117,6 +113,10 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
                     double[] networkOutput = net.activate(generateInputs());
                     executeOutput(networkOutput);
                 }
+
+                if(turnsSpentSamePos >= 500) {
+                    Dungeon.hero.damage(999999, Dungeon.hero);
+                } else lastHeroPos = Dungeon.hero.pos;
             }
             System.out.println("Gen: " + currentGen + "\nAgt: " + agtNumber + "\nFit: " + fitness);
             genome.setFitness(fitness);
@@ -159,6 +159,18 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
         inputsList.add((double) ((Arrays.stream(Actor.getAll()).anyMatch(o -> o.getClass() == Hunger.class)) ?
                 ((((Hunger) Arrays.stream(Actor.getAll()).filter(o -> o.getClass() == Hunger.class).findFirst().get()).isStarving()) ? 1 : 0)
                 : 0)); //Boolean de fome
+
+        double[] inputs = new double[inputsList.size()];
+        for(int i = 0; i < inputsList.size(); i++)
+            inputs[i] = inputsList.get(i);
+        return inputs;
+    }
+
+    public double[] generateInputsAENeat() {
+        List<Double> inputsList = new ArrayList<Double>();
+
+        //Logica Aqui
+//        View t =
 
         double[] inputs = new double[inputsList.size()];
         for(int i = 0; i < inputsList.size(); i++)

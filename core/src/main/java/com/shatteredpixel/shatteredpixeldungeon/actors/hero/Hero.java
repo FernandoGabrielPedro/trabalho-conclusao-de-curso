@@ -213,9 +213,10 @@ public class Hero extends Char {
 	private int attackSkill = 10;
 	private int defenseSkill = 5;
 
-	public boolean ready = false;
+	//TCC - teste??
+	public static boolean ready = false;
 	//TCC
-	public boolean lastReady = false;
+	public static boolean lastReady = false;
 	public boolean damageInterrupt = true;
 	public HeroAction curAction = null;
 	public HeroAction lastAction = null;

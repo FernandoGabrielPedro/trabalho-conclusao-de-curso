@@ -120,7 +120,8 @@ public class MovieClip extends Image {
 		public boolean looped;
 		
 		public Animation( int fps, boolean looped ) {
-			this.delay = 1f / fps;
+//			this.delay = 1f / fps;
+			this.delay = 0.1f / fps;
 			this.looped = looped;
 		}
 		

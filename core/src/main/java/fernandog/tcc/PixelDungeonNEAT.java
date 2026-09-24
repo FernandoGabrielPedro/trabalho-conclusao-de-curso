@@ -29,8 +29,8 @@ import jneat.examples.AbstractNeatExample;
 import jneat.network.NeuralNetwork;
 
 public class PixelDungeonNEAT extends AbstractNeatExample {
-    public static int populationSize = 1;
-    public static int generationSize = 1;
+    public static int populationSize = 50;
+    public static int generationSize = 100;
 
     public static boolean continuarTreinamentoInterrompido = false;
     public static String arquivoTreinamentoInterrompido = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/NeatGenomes/PixelDungeonNEAT_BCKP.json";

@@ -5,11 +5,16 @@ java.sourceCompatibility = java.targetCompatibility = appJavaCompatibility
 
 dependencies {
     api project(':SPD-classes')
+//    implementation project(':android')
     implementation project(':services')
+//    implementation 'androidx.databinding:compiler:3.2.0-alpha11'
+//    implementation 'androidx.databinding:databinding-compiler:9.4.1'
 
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.0'
+//    implementation 'com.google.ar.sceneform:filament-android:1.17.1'
     implementation 'junit:junit:4.12'
     implementation 'org.projectlombok:lombok:1.18.42'
+//    implementation 'eu.bolt:screenshotty:1.0.4'
 //    implementation 'org.junit.jupiter:junit-jupiter-api:5.13.0-M3'
 //    implementation 'org.junit.jupiter:junit-jupiter-engine:5.13.0-M3'
     annotationProcessor 'org.projectlombok:lombok:1.18.42'

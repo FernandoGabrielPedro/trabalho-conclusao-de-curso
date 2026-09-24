@@ -25,9 +25,11 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.opengl.GLSurfaceView;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.ViewConfiguration;
+import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
@@ -50,6 +52,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Button;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 import com.watabou.utils.FileUtils;
+
+import fernandog.android.ScreenshotUtil;
+import fernandog.tcc.PixelDungeonEvaluator;
 
 public class AndroidLauncher extends AndroidApplication {
 	
@@ -144,9 +149,22 @@ public class AndroidLauncher extends AndroidApplication {
 		support.updateSystemUI();
 
 		Button.longClick = ViewConfiguration.getLongPressTimeout()/1000f;
-		
-		initialize(new ShatteredPixelDungeon(support), config);
-		
+
+		ScreenshotUtil screenshotUtil = new ScreenshotUtil();
+		screenshotUtil.app = this;
+		PixelDungeonEvaluator.screenshotUtil = screenshotUtil;
+
+		ShatteredPixelDungeon spd = new ShatteredPixelDungeon(support);
+		screenshotUtil.game = spd;
+
+//		initialize(new ShatteredPixelDungeon(support), config);
+//		initialize(spd, config);
+		var gdxView = initializeForView(spd, config);
+
+		screenshotUtil.sfvw = (GLSurfaceView) gdxView;
+		FrameLayout root = new FrameLayout(this);
+		root.addView(gdxView);
+		setContentView(root);
 	}
 
 	@Override

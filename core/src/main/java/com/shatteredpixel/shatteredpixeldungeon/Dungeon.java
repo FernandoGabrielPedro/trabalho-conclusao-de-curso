@@ -909,12 +909,15 @@ public class Dungeon {
 
 		observe( dist+1 );
 	}
-	
+
+	//TCC - Teste fitness FOV
 	public static void observe( int dist ) {
 
 		if (level == null) {
 			return;
 		}
+
+		boolean[] visitedOld = level.visited.clone();
 		
 		level.updateFieldOfView(hero, level.heroFOV);
 
@@ -933,11 +936,7 @@ public class Dungeon {
 		int pos = l + t * level.width();
 	
 		for (int i = t; i <= b; i++) {
-			//TCC - Teste fitness FOV
-			boolean wasVisited = level.visited[pos];
 			BArray.or( level.visited, level.heroFOV, pos, width, level.visited );
-			boolean isVisited = level.visited[pos];
-			if(!wasVisited && isVisited) PixelDungeonEvaluator.fitness += TabelaFitness.fitExplorarTile;
 			pos+=level.width();
 		}
 
@@ -1023,6 +1022,10 @@ public class Dungeon {
 				GameScene.updateFog(ch.pos, dist);
 			}
 		}
+
+		for(int i = 0; i < level.visited.length; i++)
+			if (!visitedOld[i] && level.visited[i])
+				PixelDungeonEvaluator.fitness += TabelaFitness.fitExplorarTile;
 
 		GameScene.afterObserve();
 	}

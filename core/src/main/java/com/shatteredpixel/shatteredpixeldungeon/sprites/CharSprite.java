@@ -73,7 +73,8 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	//TCC: Reduz intervalo de movimento pra 0
 	public static final float DEFAULT_MOVE_INTERVAL = 0f;
 	private static float moveInterval = DEFAULT_MOVE_INTERVAL;
-	private static final float FLASH_INTERVAL	= 0.05f;
+	//TCC: Reduz intervalo de flash(??) pra 0
+	private static final float FLASH_INTERVAL	= 0f;
 
 	//the amount the sprite is raised from flat when viewed in a raised perspective
 	protected float perspectiveRaise    = 6 / 16f; //6 pixels
