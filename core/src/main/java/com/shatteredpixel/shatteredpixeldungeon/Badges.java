@@ -694,7 +694,7 @@ public class Badges {
 		//doesn't actually use catalogs, but triggers at the same time effectively
 		if (!local.contains(Badge.CATALOG_POTIONS_SCROLLS)
 				&& Potion.allKnown() && Scroll.allKnown()
-				&& Dungeon.hero != null && Dungeon.hero.isAlive()){
+				&& Dungeon.hero != null && Dungeon.isHeroAlive()){
 			local.add(Badge.CATALOG_POTIONS_SCROLLS);
 			displayBadge(Badge.CATALOG_POTIONS_SCROLLS);
 		}

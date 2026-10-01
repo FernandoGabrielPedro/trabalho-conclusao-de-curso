@@ -53,6 +53,8 @@ import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 import com.watabou.utils.FileUtils;
 
+import fernandog.android.AutoEncoder;
+import fernandog.android.InterpreterHolder;
 import fernandog.android.ScreenshotUtil;
 import fernandog.tcc.PixelDungeonEvaluator;
 
@@ -149,6 +151,10 @@ public class AndroidLauncher extends AndroidApplication {
 		support.updateSystemUI();
 
 		Button.longClick = ViewConfiguration.getLongPressTimeout()/1000f;
+
+//		AutoEncoder autoEncoder = new AutoEncoder();
+//		autoEncoder.loadModel(this.getContext(), "AXSBJGF");
+//		PixelDungeonEvaluator.autoEncoder = autoEncoder;
 
 		ScreenshotUtil screenshotUtil = new ScreenshotUtil();
 		screenshotUtil.app = this;

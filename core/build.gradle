@@ -1,7 +1,7 @@
 apply plugin: 'java-library'
+apply plugin: 'kotlin'
 
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
-java.sourceCompatibility = java.targetCompatibility = appJavaCompatibility
 
 dependencies {
     api project(':SPD-classes')
@@ -14,8 +14,68 @@ dependencies {
 //    implementation 'com.google.ar.sceneform:filament-android:1.17.1'
     implementation 'junit:junit:4.12'
     implementation 'org.projectlombok:lombok:1.18.42'
+//    implementation 'org.eclipse.deeplearning4j:deeplearning4j-core:1.0.0-M2.1'
 //    implementation 'eu.bolt:screenshotty:1.0.4'
 //    implementation 'org.junit.jupiter:junit-jupiter-api:5.13.0-M3'
 //    implementation 'org.junit.jupiter:junit-jupiter-engine:5.13.0-M3'
     annotationProcessor 'org.projectlombok:lombok:1.18.42'
+
+//    implementation 'com.google.ai.edge.litert:litert-api:2.2.0'
+//    implementation ('com.google.ai.edge.litert:litert-api:2.2.0') {
+//        exclude group: 'androidx.work', module: 'work-runtime'
+//        exclude group: 'androidx.lifecycle', module: 'lifecycle-livedata'
+//    }
+//    implementation 'org.jetbrains.kotlinx:kotlin-deeplearning-tensorflow:0.5.2'
+//    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+//    implementation 'org.tensorflow:libtensorflow_jni:1.15.0'
+
+//    implementation ("org.deeplearning4j:deeplearning4j-core:1.0.0-M2.1") {
+//        exclude group: 'org.bytedeco.javacpp-presets', module: 'opencv-platform'
+//        exclude group: 'org.bytedeco.javacpp-presets', module: 'leptonica-platform'
+//        exclude group: 'org.bytedeco.javacpp-presets', module: 'hdf5-platform'
+//    }
+//    implementation "org.nd4j:nd4j-native:1.0.0-M2.1"
+//    implementation "org.nd4j:nd4j-native:1.0.0-M2.1:android-arm"
+//    implementation "org.nd4j:nd4j-native:1.0.0-M2.1:android-arm64"
+//    implementation "org.nd4j:nd4j-native:1.0.0-M2.1:android-x86"
+//    implementation "org.nd4j:nd4j-native:1.0.0-M2.1:android-x86_64"
+//    implementation "org.bytedeco.javacpp-presets:openblas:0.3.5-1.4.4"
+//    implementation "org.bytedeco.javacpp-presets:openblas:0.3.5-1.4.4:android-arm"
+//    implementation "org.bytedeco.javacpp-presets:openblas:0.3.5-1.4.4:android-x86"
+//    implementation "org.bytedeco.javacpp-presets:openblas:0.3.5-1.4.4:android-arm64"
+//    implementation "org.bytedeco.javacpp-presets:openblas:0.3.5-1.4.4:android-x86_64"
+////    implementation "org.bytedeco.javacpp-presets:opencv:4.0.1-1.4.4"
+////    implementation "org.bytedeco.javacpp-presets:opencv:4.0.1-1.4.4:android-arm"
+////    implementation "org.bytedeco.javacpp-presets:opencv:4.0.1-1.4.4:android-arm64"
+////    implementation "org.bytedeco.javacpp-presets:opencv:4.0.1-1.4.4:android-x86"
+////    implementation "org.bytedeco.javacpp-presets:opencv:4.0.1-1.4.4:android-x86_64"
+//    implementation "org.bytedeco.javacpp-presets:leptonica:1.77.0-1.4.4"
+//    implementation "org.bytedeco.javacpp-presets:leptonica:1.77.0-1.4.4:android-arm"
+//    implementation "org.bytedeco.javacpp-presets:leptonica:1.77.0-1.4.4:android-arm64"
+//    implementation "org.bytedeco.javacpp-presets:leptonica:1.77.0-1.4.4:android-x86"
+//    implementation "org.bytedeco.javacpp-presets:leptonica:1.77.0-1.4.4:android-x86_64"
+
+//    NeuralNetConfiguration.Builder nncBuilder = new NeuralNetConfiguration.Builder();
+//    nncBuilder.updater(Updater.ADAM);
+}
+//android {
+//    androidResources {
+//        noCompress += "tflite"
+//    }
+//}
+buildscript {
+    ext.kotlin_version = '2.2.0'
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+repositories {
+    mavenCentral()
+}
+kotlin {
+    jvmToolchain(16)
 }

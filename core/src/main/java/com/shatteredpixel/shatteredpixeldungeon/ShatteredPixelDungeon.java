@@ -31,6 +31,8 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.PlatformSupport;
 
+import java.io.File;
+
 import fernandog.tcc.PixelDungeonEvaluator;
 import fernandog.tcc.PixelDungeonNEAT;
 
@@ -70,6 +72,18 @@ public class ShatteredPixelDungeon extends Game {
 		Sample.INSTANCE.volume( SPDSettings.SFXVol()*SPDSettings.SFXVol()/100f );
 
 		Sample.INSTANCE.load( Assets.Sounds.all );
+
+		try {
+			File file = new File(PixelDungeonEvaluator.docRelatorio);
+			if (file.delete()) {
+				System.out.println("File deleted successfully");
+			}
+			else {
+				System.out.println("Failed to delete the file");
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
 		// TCC - Inicia jogo dentro do processo do NEAT
 		PixelDungeonNEAT.neatThread.start();

@@ -1,6 +1,7 @@
 buildscript {
     repositories {
         google()
+        gradlePluginPortal()
         mavenCentral()
     }
     dependencies {
@@ -31,6 +32,7 @@ allprojects {
 
     repositories {
         google()
+        gradlePluginPortal()
         mavenCentral()
         maven { url 'https://central.sonatype.com/repository/maven-snapshots/' }
     }

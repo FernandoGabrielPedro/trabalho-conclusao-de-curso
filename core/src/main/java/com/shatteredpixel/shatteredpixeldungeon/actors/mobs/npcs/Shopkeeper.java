@@ -227,7 +227,7 @@ public class Shopkeeper extends NPC {
 
 		@Override
 		public void onSelect( Item item ) {
-			if (item != null && Dungeon.hero != null && Dungeon.hero.isAlive()) {
+			if (item != null && Dungeon.hero != null && Dungeon.isHeroAlive()) {
 				WndBag parentWnd = sell();
 				GameScene.show( new WndTradeItem( item, parentWnd ) );
 			}

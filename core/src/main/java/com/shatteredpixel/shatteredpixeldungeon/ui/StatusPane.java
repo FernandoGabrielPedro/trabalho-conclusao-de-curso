@@ -294,7 +294,7 @@ public class StatusPane extends Component {
 		int shield = Dungeon.hero.shielding();
 		int max = Dungeon.hero.HT;
 
-		if (!Dungeon.hero.isAlive()) {
+		if (!Dungeon.isHeroAlive()) {
 			avatar.tint(0x000000, 0.5f);
 		} else if ((health/(float)max) < 0.334f) {
 			warning += Game.elapsed * 5f *(0.4f - (health/(float)max));

@@ -1,5 +1,7 @@
 package fernandog.tcc;
 
+import com.badlogic.gdx.utils.FloatArray;
+
 public interface ScreenshotUtilInterface {
-    public void gerarScreenshot();
+    public FloatArray gerarScreenshot();
 }

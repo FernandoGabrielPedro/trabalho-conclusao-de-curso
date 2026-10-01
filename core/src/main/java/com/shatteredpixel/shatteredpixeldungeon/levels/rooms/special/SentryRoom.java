@@ -298,7 +298,7 @@ public class SentryRoom extends SpecialRoom {
 		public void onZapComplete(){
 			if (hit(this, Dungeon.hero, true)) {
 				Dungeon.hero.damage(Random.NormalIntRange(2 + Dungeon.depth / 2, 4 + Dungeon.depth), new Eye.DeathGaze());
-				if (!Dungeon.hero.isAlive()) {
+				if (!Dungeon.isHeroAlive()) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail(this);
 					GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));

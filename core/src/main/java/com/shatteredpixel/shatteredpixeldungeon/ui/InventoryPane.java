@@ -446,8 +446,8 @@ public class InventoryPane extends Component {
 	public synchronized void update() {
 		super.update();
 
-		if (lastEnabled != (Dungeon.hero.ready || !Dungeon.hero.isAlive())) {
-			lastEnabled = (Dungeon.hero.ready || !Dungeon.hero.isAlive());
+		if (lastEnabled != (Dungeon.isHeroReady() || !Dungeon.isHeroAlive())) {
+			lastEnabled = (Dungeon.isHeroReady() || !Dungeon.isHeroAlive());
 
 			boolean lostInvent = Dungeon.hero.belongings.lostInventory();
 			for (InventorySlot b : equipped){
@@ -551,7 +551,7 @@ public class InventoryPane extends Component {
 				return;
 			}
 
-			if (!Dungeon.hero.isAlive() || !Dungeon.hero.ready){
+			if (!Dungeon.isHeroAlive() || !Dungeon.isHeroReady()){
 				return;
 			}
 
@@ -580,7 +580,7 @@ public class InventoryPane extends Component {
 				return;
 			}
 
-			if (!Dungeon.hero.isAlive() || !Dungeon.hero.ready){
+			if (!Dungeon.isHeroAlive() || !Dungeon.isHeroReady()){
 				return;
 			}
 

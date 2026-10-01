@@ -1,5 +1,6 @@
 package fernandog.tcc;
 
+import com.badlogic.gdx.utils.FloatArray;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
@@ -19,11 +20,14 @@ import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 
 import java.io.ByteArrayOutputStream;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
@@ -50,11 +54,20 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 
     public static int lastHeroPos;
     public static int turnsSpentSamePos = 0;
-    
+    public static int turnsSpentSamePosToDie = 200;
+
     public static ScreenshotUtilInterface screenshotUtil;
+    public static AutoEncoderInterface autoEncoder;
+
+
+    public static final ArrayList<Integer> pisosAlcancadosList = new ArrayList<Integer>();
+    public static final ArrayList<Integer> inimigosDerrotadosList = new ArrayList<Integer>();
+    public static int inimigosDerrotados = 0;
 
     @Override
     public void evaluatePopulation(List<Genome> population) {
+        inimigosDerrotadosList.clear();
+        pisosAlcancadosList.clear();
         int agtNumber = 0;
 //        SPDSettings.customSeed(generateRandomSeed());
         for (Genome genome : population) {
@@ -83,9 +96,11 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 
             gameInProgress = true;
             turnsSpentSamePos = 0;
+
+            inimigosDerrotados = 0;
 //            while (testeAndroid)
-            delayInputProcessing(2000);
-            screenshotUtil.gerarScreenshot();
+//            delayInputProcessing(2000);
+//            screenshotUtil.gerarScreenshot();
             while (gameInProgress) {
                 delayInputProcessing(100);
 //                Bitmap teste;
@@ -110,18 +125,21 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
                 }
 
                 if (gameInProgress) {
-                    double[] networkOutput = net.activate(generateInputs());
+                    double[] networkOutput = net.activate(PixelDungeonNEAT.isAENeat ? generateInputsAENeat() : generateInputs());
                     executeOutput(networkOutput);
                 }
 
-                if(turnsSpentSamePos >= 500) {
+                if(turnsSpentSamePos >= turnsSpentSamePosToDie) {
                     Dungeon.hero.damage(999999, Dungeon.hero);
                 } else lastHeroPos = Dungeon.hero.pos;
             }
+            inimigosDerrotadosList.add(inimigosDerrotados);
+            pisosAlcancadosList.add(Dungeon.depth);
             System.out.println("Gen: " + currentGen + "\nAgt: " + agtNumber + "\nFit: " + fitness);
             genome.setFitness(fitness);
             agtNumber++;
         }
+        escreverRelatorio(population);
     }
 
     public static void delayInputProcessing(int ms) {
@@ -167,14 +185,11 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
     }
 
     public double[] generateInputsAENeat() {
-        List<Double> inputsList = new ArrayList<Double>();
+        FloatArray pixelInputs = screenshotUtil.gerarScreenshot();
+        float[] pixelArray = pixelInputs.toArray();
 
-        //Logica Aqui
-//        View t =
+        double[] inputs = convertFloatsToDoubles(pixelArray);
 
-        double[] inputs = new double[inputsList.size()];
-        for(int i = 0; i < inputsList.size(); i++)
-            inputs[i] = inputsList.get(i);
         return inputs;
     }
 
@@ -343,5 +358,63 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 
     public static void SelecionarOpcaoTela(WndOptions janela) {
         janela.doSelect(0);
+    }
+
+    public static double[] convertFloatsToDoubles(float[] input)
+    {
+        double[] output = new double[input.length];
+        for (int i = 0; i < input.length; i++)
+        {
+            output[i] = input[i];
+        }
+        return output;
+    }
+
+    public static final String docRelatorio = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/relatorio.txt";
+
+    private static void escreverRelatorio(List<Genome> population) {
+        String relatorioGeracao = "";
+
+        population.sort(new Comparator<Genome>() {
+            @Override
+            public int compare(Genome o1, Genome o2) {
+                return Double.compare(o2.getFitness(), o1.getFitness());
+            }
+        });
+        inimigosDerrotadosList.sort(new Comparator<Integer>() {
+            @Override
+            public int compare(Integer o1, Integer o2) {
+                return Integer.compare(o2, o1);
+            }
+        });
+
+        double fitAverage = 0;
+        for (Genome genome : population) {
+            fitAverage += genome.getFitness();
+        }
+        fitAverage = fitAverage / population.size();
+
+        double variance = 0;
+        for (Genome genome : population) {
+            variance += Math.pow(genome.getFitness() - fitAverage, 2);
+        }
+        variance = variance / population.size();
+
+        relatorioGeracao += "-----\n";
+        relatorioGeracao += "Geração: " + currentGen + "\n";
+        relatorioGeracao += "Maior Fitness: " + population.stream().findFirst().get().getFitness() + "\n";
+        relatorioGeracao += "Média Fitness: " + fitAverage + "\n";
+        relatorioGeracao += "Variância Fitness: " + variance + "\n";
+        relatorioGeracao += "Maior quantidade de inimigos derrotados: " + inimigosDerrotadosList.stream().findFirst().get() + "\n";
+        relatorioGeracao += "Maior piso alcançado: " + pisosAlcancadosList.stream().findFirst().get() + "\n";
+
+        try {
+            FileWriter writer = new FileWriter(docRelatorio, true);
+            writer.write(relatorioGeracao);
+            writer.close();
+            System.out.println("String appended successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

@@ -29,8 +29,13 @@ import jneat.examples.AbstractNeatExample;
 import jneat.network.NeuralNetwork;
 
 public class PixelDungeonNEAT extends AbstractNeatExample {
+    public static boolean isAENeat = false;
+    public static int neatInputNodes = (7*7) + 9;
+    public static int aeNeatInputNodes = 216*480*3;
+//    public static int aeNeatInputNodes = 1080*2400;
+
     public static int populationSize = 50;
-    public static int generationSize = 100;
+    public static int generationSize = 10;
 
     public static boolean continuarTreinamentoInterrompido = false;
     public static String arquivoTreinamentoInterrompido = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/NeatGenomes/PixelDungeonNEAT_BCKP.json";
@@ -45,7 +50,9 @@ public class PixelDungeonNEAT extends AbstractNeatExample {
     @Override
     protected NEATConfig createNeatConfig() {
         return NEATConfig.builder()
-                .inputNodes((7*7) + 9)
+//                .inputNodes((7*7) + 9) //NEAT
+//                .inputNodes(1080*2400) //AE-NEAT: Imagens de 1080 * 2400
+                .inputNodes(isAENeat ? aeNeatInputNodes : neatInputNodes)
                 .outputNodes(12)
                 .populationSize(populationSize)
                 .startWithFullyConnectedTopology(true)

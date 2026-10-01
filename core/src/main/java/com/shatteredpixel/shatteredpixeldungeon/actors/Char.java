@@ -593,6 +593,7 @@ public abstract class Char extends Actor {
 				} else if (this == Dungeon.hero) {
 					//TCC - Recebe fitness ao matar um inimigo
 					PixelDungeonEvaluator.fitness += TabelaFitness.fitEliminarInimigo;
+					PixelDungeonEvaluator.inimigosDerrotados++;
 					GLog.i( Messages.capitalize(Messages.get(Char.class, "defeat", enemy.name())) );
 				}
 			}

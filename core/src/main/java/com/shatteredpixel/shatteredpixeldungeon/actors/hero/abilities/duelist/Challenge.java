@@ -278,7 +278,7 @@ public class Challenge extends ArmorAbility {
 				}
 
 			} else {
-				if (Dungeon.hero.isAlive()) {
+				if (Dungeon.isHeroAlive()) {
 					GameScene.flash(0x80FFFFFF);
 
 					if (Dungeon.hero.hasTalent(Talent.ELIMINATION_MATCH)){

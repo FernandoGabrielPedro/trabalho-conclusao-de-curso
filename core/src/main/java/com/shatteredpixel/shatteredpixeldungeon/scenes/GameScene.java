@@ -558,7 +558,7 @@ public class GameScene extends PixelScene {
 				break;
 			case DESCEND:
 			case FALL:
-				if (Dungeon.hero.isAlive()) {
+				if (Dungeon.isHeroAlive()) {
 					Badges.validateNoKilling();
 				}
 				break;
@@ -751,7 +751,7 @@ public class GameScene extends PixelScene {
 		fadeIn();
 
 		//re-show WndResurrect if needed
-		if (!Dungeon.hero.isAlive()){
+		if (!Dungeon.isHeroAlive()){
 			//check if hero has an unblessed ankh
 			Ankh ankh = null;
 			for (Ankh i : Dungeon.hero.belongings.getAllItems(Ankh.class)){
@@ -811,7 +811,7 @@ public class GameScene extends PixelScene {
 	@Override
 	public synchronized void onPause() {
 		try {
-			if (!Dungeon.hero.ready) waitForActorThread(500, false);
+			if (!Dungeon.isHeroReady()) waitForActorThread(500, false);
 			Dungeon.saveAll();
 			Badges.saveGlobal();
 			Journal.saveGlobal();
@@ -867,7 +867,7 @@ public class GameScene extends PixelScene {
 
 		//TCC - sempre dá probleminha aqui
 		try {
-			if (!Actor.processing() && Dungeon.hero.isAlive()) {
+			if (!Actor.processing() && Dungeon.isHeroAlive()) {
 				if (actorThread == null || !actorThread.isAlive()) {
 
 					actorThread = new Thread() {
@@ -893,7 +893,7 @@ public class GameScene extends PixelScene {
 				}
 			}
 
-			if (Dungeon.hero.ready && Dungeon.hero.paralysed == 0) {
+			if (Dungeon.isHeroReady() && Dungeon.hero.paralysed == 0) {
 				log.newLine();
 			}
 
@@ -927,7 +927,7 @@ public class GameScene extends PixelScene {
 
 			}
 
-			cellSelector.enable(Dungeon.hero.ready);
+			cellSelector.enable(Dungeon.isHeroReady());
 
 			if (!toDestroy.isEmpty()) {
 				for (Gizmo g : toDestroy) {
@@ -1556,7 +1556,7 @@ public class GameScene extends PixelScene {
 	}
 	
 	public static void bossSlain() {
-		if (Dungeon.hero.isAlive()) {
+		if (Dungeon.isHeroAlive()) {
 			Banner bossSlain = new Banner( BannerSprites.get( BannerSprites.Type.BOSS_SLAIN ) );
 			bossSlain.show( 0xFFFFFF, 0.3f, 5f );
 			scene.showBanner( bossSlain );
@@ -1574,7 +1574,7 @@ public class GameScene extends PixelScene {
 			cellSelector.listener.onSelect(null);
 		}
 		cellSelector.listener = listener;
-		cellSelector.enabled = Dungeon.hero.ready;
+		cellSelector.enabled = Dungeon.isHeroReady();
 		if (scene != null) {
 			scene.prompt(listener.prompt());
 		}

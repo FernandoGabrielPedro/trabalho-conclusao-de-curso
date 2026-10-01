@@ -100,9 +100,9 @@ public class AttackIndicator extends Tag {
 			active = true;
 			if (bg.width > 0 && sprite != null)sprite.visible = true;
 
-			if (Dungeon.hero.isAlive()) {
+			if (Dungeon.isHeroAlive()) {
 
-				enable(Dungeon.hero.ready);
+				enable(Dungeon.isHeroReady());
 
 			} else {
 				visible( false );
@@ -180,7 +180,7 @@ public class AttackIndicator extends Tag {
 	@Override
 	protected void onClick() {
 		super.onClick();
-		if (enabled && Dungeon.hero.ready) {
+		if (enabled && Dungeon.isHeroReady()) {
 			if (Dungeon.hero.handle( lastTarget.pos )) {
 				Dungeon.hero.next();
 			}

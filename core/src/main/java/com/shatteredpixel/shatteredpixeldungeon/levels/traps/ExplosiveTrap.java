@@ -46,7 +46,7 @@ public class ExplosiveTrap extends Trap {
 		}
 
 		new Bomb().explode(pos);
-		if (reclaimed && !Dungeon.hero.isAlive()) {
+		if (reclaimed && !Dungeon.isHeroAlive()) {
 			Badges.validateDeathFromFriendlyMagic();
 		}
 	}

@@ -150,7 +150,7 @@ public class CellSelector extends ScrollArea {
 	}
 	
 	public void select( int cell, int button ) {
-		if (enabled && Dungeon.hero.ready && !GameScene.interfaceBlockingHero()
+		if (enabled && Dungeon.isHeroReady() && !GameScene.interfaceBlockingHero()
 				&& listener != null && cell != -1) {
 
 			switch (button){
@@ -382,9 +382,9 @@ public class CellSelector extends ScrollArea {
 			heldDelay -= Game.elapsed;
 		}
 
-		if ((heldAction1 != SPDAction.NONE || leftStickAction != SPDAction.NONE) && Dungeon.hero.ready){
+		if ((heldAction1 != SPDAction.NONE || leftStickAction != SPDAction.NONE) && Dungeon.isHeroReady()){
 			processKeyHold();
-		} else if (Dungeon.hero.ready) {
+		} else if (Dungeon.isHeroReady()) {
 			lastCellMoved = -1;
 		}
 	}
@@ -393,7 +393,7 @@ public class CellSelector extends ScrollArea {
 	private int lastCellMoved = 0;
 
 	private boolean moveFromActions(GameAction... actions){
-		if (Dungeon.hero == null || !Dungeon.hero.ready){
+		if (Dungeon.hero == null || !Dungeon.isHeroReady()){
 			return false;
 		}
 
@@ -463,6 +463,8 @@ public class CellSelector extends ScrollArea {
 
 	public void processKeyHold() {
 		//prioritize moving by controller stick over moving via keys
+		if (Dungeon.hero == null) return;
+
 		if (!directionFromAction(leftStickAction).isZero() && heldDelay < 0) {
 			enabled = Dungeon.hero.ready = true;
 			Dungeon.observe();

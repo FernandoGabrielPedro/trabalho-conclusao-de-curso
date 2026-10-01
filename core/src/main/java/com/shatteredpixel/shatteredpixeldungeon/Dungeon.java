@@ -1102,4 +1102,23 @@ public class Dungeon {
 
 	}
 
+	//TCC
+	public static Hero getHero() {
+		if (hero == null)
+			return new Hero();
+		return hero;
+	}
+
+	public static boolean isHeroAlive() {
+		if (hero == null)
+			return false;
+		return hero.isAlive();
+	}
+
+	public static boolean isHeroReady() {
+		if (hero == null)
+			return false;
+		return hero.ready;
+	}
+
 }
