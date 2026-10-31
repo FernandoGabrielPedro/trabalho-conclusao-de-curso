@@ -64,13 +64,13 @@ public class Imp extends NPC {
 
 	@Override
 	protected boolean act() {
-		if (Dungeon.hero.buff(AscensionChallenge.class) != null){
+		if (Dungeon.getHero().buff(AscensionChallenge.class) != null){
 			die(null);
 			return true;
 		}
 		if (!Quest.given && Dungeon.level.visited[pos]) {
 			if (!seenBefore && Dungeon.level.heroFOV[pos]) {
-				yell(Messages.get(this, "hey", Messages.titleCase(Dungeon.hero.name())));
+				yell(Messages.get(this, "hey", Messages.titleCase(Dungeon.getHero().name())));
 				seenBefore = true;
 			}
 		} else {
@@ -103,15 +103,15 @@ public class Imp extends NPC {
 	@Override
 	public boolean interact(Char c) {
 		
-		sprite.turnTo( pos, Dungeon.hero.pos );
+		sprite.turnTo( pos, Dungeon.getHero().pos );
 
-		if (c != Dungeon.hero){
+		if (c != Dungeon.getHero()){
 			return true;
 		}
 
 		if (Quest.given) {
 			
-			DwarfToken tokens = Dungeon.hero.belongings.getItem( DwarfToken.class );
+			DwarfToken tokens = Dungeon.getHero().belongings.getItem( DwarfToken.class );
 			if (tokens != null && (tokens.quantity() >= 5 || (!Quest.alternative && tokens.quantity() >= 4))) {
 				Game.runOnRenderThread(new Callback() {
 					@Override
@@ -121,14 +121,14 @@ public class Imp extends NPC {
 				});
 			} else {
 				tell( Quest.alternative ?
-						Messages.get(this, "monks_2", Messages.titleCase(Dungeon.hero.name()))
-						: Messages.get(this, "golems_2", Messages.titleCase(Dungeon.hero.name())) );
+						Messages.get(this, "monks_2", Messages.titleCase(Dungeon.getHero().name()))
+						: Messages.get(this, "golems_2", Messages.titleCase(Dungeon.getHero().name())) );
 			}
 			
 		} else {
 			tell( Messages.get(this, "intro") + "\n\n" + (Quest.alternative ?
-					Messages.get(this, "monks_1", Messages.titleCase(Dungeon.hero.name()))
-					: Messages.get(this, "golems_1", Messages.titleCase(Dungeon.hero.name()))) );
+					Messages.get(this, "monks_1", Messages.titleCase(Dungeon.getHero().name()))
+					: Messages.get(this, "golems_1", Messages.titleCase(Dungeon.getHero().name()))) );
 			Quest.given = true;
 			Quest.completed = false;
 		}
@@ -147,7 +147,7 @@ public class Imp extends NPC {
 	
 	public void flee() {
 		
-		yell( Messages.get(this, "cya", Messages.titleCase(Dungeon.hero.name())) );
+		yell( Messages.get(this, "cya", Messages.titleCase(Dungeon.getHero().name())) );
 		
 		destroy();
 		sprite.die();

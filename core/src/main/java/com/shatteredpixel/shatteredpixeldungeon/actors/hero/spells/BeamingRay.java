@@ -59,7 +59,7 @@ public class BeamingRay extends TargetedClericSpell {
 
 	@Override
 	public String desc() {
-		return Messages.get(this, "desc", 4*Dungeon.hero.pointsInTalent(Talent.BEAMING_RAY), 30 + 5*Dungeon.hero.pointsInTalent(Talent.BEAMING_RAY)) + "\n\n" + Messages.get(this, "charge_cost", (int)chargeUse(Dungeon.hero));
+		return Messages.get(this, "desc", 4*Dungeon.getHero().pointsInTalent(Talent.BEAMING_RAY), 30 + 5*Dungeon.getHero().pointsInTalent(Talent.BEAMING_RAY)) + "\n\n" + Messages.get(this, "charge_cost", (int)chargeUse(Dungeon.getHero()));
 	}
 
 	@Override
@@ -84,7 +84,7 @@ public class BeamingRay extends TargetedClericSpell {
 
 		if (ally == null){
 			//temporary, for distance checks
-			ally = Dungeon.hero;
+			ally = Dungeon.getHero();
 		}
 
 		int telePos = target;
@@ -111,7 +111,7 @@ public class BeamingRay extends TargetedClericSpell {
 			return;
 		}
 
-		if (ally == Dungeon.hero){
+		if (ally == Dungeon.getHero()){
 			ally = Stasis.getStasisAlly();
 		}
 
@@ -141,7 +141,7 @@ public class BeamingRay extends TargetedClericSpell {
 			Sample.INSTANCE.play( Assets.Sounds.RAY );
 
 			if (ally.buff(LifeLink.class) != null){
-				Buff.prolong(Dungeon.hero, LifeLink.class, ally.buff(LifeLink.class).cooldown()).object = ally.id();
+				Buff.prolong(Dungeon.getHero(), LifeLink.class, ally.buff(LifeLink.class).cooldown()).object = ally.id();
 			}
 		} else {
 			hero.sprite.parent.add(

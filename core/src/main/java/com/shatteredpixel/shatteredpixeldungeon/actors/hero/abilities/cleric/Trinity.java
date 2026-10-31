@@ -123,22 +123,22 @@ public class Trinity extends ArmorAbility {
 							+ " " + trinityItemUseText(bodyForm.getClass()), 6){
 						@Override
 						protected void onClick() {
-							if (Dungeon.hero.belongings.weapon() != null &&
-									((Weapon)Dungeon.hero.belongings.weapon()).enchantment != null &&
-									((Weapon)Dungeon.hero.belongings.weapon()).enchantment.getClass().equals(bodyForm.getClass())){
+							if (Dungeon.getHero().belongings.weapon() != null &&
+									((Weapon)Dungeon.getHero().belongings.weapon()).enchantment != null &&
+									((Weapon)Dungeon.getHero().belongings.weapon()).enchantment.getClass().equals(bodyForm.getClass())){
 								GLog.w(Messages.get(Trinity.class, "no_duplicate"));
 								hide();
 							} else {
-								Buff.prolong(Dungeon.hero, BodyForm.BodyFormBuff.class, BodyForm.duration()).setEffect(bodyForm);
+								Buff.prolong(Dungeon.getHero(), BodyForm.BodyFormBuff.class, BodyForm.duration()).setEffect(bodyForm);
 								Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 								Weapon w = new WornShortsword();
-								if (Dungeon.hero.belongings.weapon() != null) {
-									w.image = Dungeon.hero.belongings.weapon().image;
+								if (Dungeon.getHero().belongings.weapon() != null) {
+									w.image = Dungeon.getHero().belongings.weapon().image;
 								}
 								w.enchant((Weapon.Enchantment) bodyForm);
-								Enchanting.show(Dungeon.hero, w);
-								Dungeon.hero.sprite.operate(Dungeon.hero.pos);
-								Dungeon.hero.spendAndNext(1f);
+								Enchanting.show(Dungeon.getHero(), w);
+								Dungeon.getHero().sprite.operate(Dungeon.getHero().pos);
+								Dungeon.getHero().spendAndNext(1f);
 								armor.charge -= trinityChargeUsePerEffect(bodyForm.getClass());
 								armor.updateQuickslot();
 								Invisibility.dispel();
@@ -146,8 +146,8 @@ public class Trinity extends ArmorAbility {
 							}
 						}
 					};
-					if (Dungeon.hero.belongings.weapon() != null) {
-						btnBody.icon(new ItemSprite(Dungeon.hero.belongings.weapon().image, ((Weapon.Enchantment) bodyForm).glowing()));
+					if (Dungeon.getHero().belongings.weapon() != null) {
+						btnBody.icon(new ItemSprite(Dungeon.getHero().belongings.weapon().image, ((Weapon.Enchantment) bodyForm).glowing()));
 					} else {
 						btnBody.icon(new ItemSprite(ItemSpriteSheet.WORN_SHORTSWORD, ((Weapon.Enchantment) bodyForm).glowing()));
 					}
@@ -157,22 +157,22 @@ public class Trinity extends ArmorAbility {
 							+ " " + trinityItemUseText(bodyForm.getClass()), 6){
 						@Override
 						protected void onClick() {
-							if (Dungeon.hero.belongings.armor() != null &&
-									Dungeon.hero.belongings.armor().glyph != null &&
-									(Dungeon.hero.belongings.armor()).glyph.getClass().equals(bodyForm.getClass())){
+							if (Dungeon.getHero().belongings.armor() != null &&
+									Dungeon.getHero().belongings.armor().glyph != null &&
+									(Dungeon.getHero().belongings.armor()).glyph.getClass().equals(bodyForm.getClass())){
 								GLog.w(Messages.get(Trinity.class, "no_duplicate"));
 								hide();
 							} else {
-								Buff.prolong(Dungeon.hero, BodyForm.BodyFormBuff.class, BodyForm.duration()).setEffect(bodyForm);
+								Buff.prolong(Dungeon.getHero(), BodyForm.BodyFormBuff.class, BodyForm.duration()).setEffect(bodyForm);
 								Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 								Armor a = new ClothArmor();
-								if (Dungeon.hero.belongings.armor() != null) {
-									a.image = Dungeon.hero.belongings.armor().image;
+								if (Dungeon.getHero().belongings.armor() != null) {
+									a.image = Dungeon.getHero().belongings.armor().image;
 								}
 								a.inscribe((Armor.Glyph) bodyForm);
-								Enchanting.show(Dungeon.hero, a);
-								Dungeon.hero.sprite.operate(Dungeon.hero.pos);
-								Dungeon.hero.spendAndNext(1f);
+								Enchanting.show(Dungeon.getHero(), a);
+								Dungeon.getHero().sprite.operate(Dungeon.getHero().pos);
+								Dungeon.getHero().spendAndNext(1f);
 								armor.charge -= trinityChargeUsePerEffect(bodyForm.getClass());
 								armor.updateQuickslot();
 								Invisibility.dispel();
@@ -180,8 +180,8 @@ public class Trinity extends ArmorAbility {
 							}
 						}
 					};
-					if (Dungeon.hero.belongings.armor() != null) {
-						btnBody.icon(new ItemSprite(Dungeon.hero.belongings.armor().image, ((Armor.Glyph) bodyForm).glowing()));
+					if (Dungeon.getHero().belongings.armor() != null) {
+						btnBody.icon(new ItemSprite(Dungeon.getHero().belongings.armor().image, ((Armor.Glyph) bodyForm).glowing()));
 					} else {
 						btnBody.icon(new ItemSprite(ItemSpriteSheet.ARMOR_CLOTH, ((Armor.Glyph) bodyForm).glowing()));
 					}
@@ -192,7 +192,7 @@ public class Trinity extends ArmorAbility {
 				add(btnBody);
 				top = (int)btnBody.bottom();
 
-				btnBody.enable(Dungeon.hero.buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(bodyForm.getClass()));
+				btnBody.enable(Dungeon.getHero().buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(bodyForm.getClass()));
 			}
 
 			if (mindForm != null){
@@ -206,8 +206,8 @@ public class Trinity extends ArmorAbility {
 						mindEffect.setEffect(mindForm);
 						GameScene.selectCell(mindEffect);
 						Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-						Enchanting.show(Dungeon.hero, (Item)mindForm);
-						Dungeon.hero.sprite.operate(Dungeon.hero.pos);
+						Enchanting.show(Dungeon.getHero(), (Item)mindForm);
+						Dungeon.getHero().sprite.operate(Dungeon.getHero().pos);
 
 						if (((Item) mindForm).usesTargeting && Dungeon.quickslot.contains(armor)){
 							QuickSlotButton.useTargeting(Dungeon.quickslot.getSlot(armor));
@@ -222,7 +222,7 @@ public class Trinity extends ArmorAbility {
 				top = (int)btnMind.bottom();
 
 				btnMind.enable(armor.charge >= trinityChargeUsePerEffect(mindForm.getClass()));
-				if (mindForm instanceof Wand && Dungeon.hero.buff(MagicImmune.class) != null){
+				if (mindForm instanceof Wand && Dungeon.getHero().buff(MagicImmune.class) != null){
 					btnMind.enable(false);
 				}
 			}
@@ -233,9 +233,9 @@ public class Trinity extends ArmorAbility {
 						+ " " + trinityItemUseText(spiritForm.getClass()), 6){
 					@Override
 					protected void onClick() {
-						if ((Dungeon.hero.belongings.ring() != null && Dungeon.hero.belongings.ring().getClass().equals(spiritForm.getClass()))
-								|| (Dungeon.hero.belongings.misc() != null && Dungeon.hero.belongings.misc().getClass().equals(spiritForm.getClass()))
-								|| (Dungeon.hero.belongings.artifact() != null && Dungeon.hero.belongings.artifact().getClass().equals(spiritForm.getClass()))){
+						if ((Dungeon.getHero().belongings.ring() != null && Dungeon.getHero().belongings.ring().getClass().equals(spiritForm.getClass()))
+								|| (Dungeon.getHero().belongings.misc() != null && Dungeon.getHero().belongings.misc().getClass().equals(spiritForm.getClass()))
+								|| (Dungeon.getHero().belongings.artifact() != null && Dungeon.getHero().belongings.artifact().getClass().equals(spiritForm.getClass()))){
 							GLog.w(Messages.get(Trinity.class, "no_duplicate"));
 							hide();
 							return;
@@ -243,15 +243,15 @@ public class Trinity extends ArmorAbility {
 						Invisibility.dispel();
 						//Rings and the Chalice specifically get their passive effects for 20 turns
 						if (spiritForm instanceof Ring || spiritForm instanceof ChaliceOfBlood) {
-							Buff.prolong(Dungeon.hero, SpiritForm.SpiritFormBuff.class, SpiritForm.SpiritFormBuff.DURATION).setEffect(spiritForm);
-							Dungeon.hero.spendAndNext(1f);
+							Buff.prolong(Dungeon.getHero(), SpiritForm.SpiritFormBuff.class, SpiritForm.SpiritFormBuff.DURATION).setEffect(spiritForm);
+							Dungeon.getHero().spendAndNext(1f);
 						} else {
 							SpiritForm.applyActiveArtifactEffect(armor, (Artifact) spiritForm);
 							//turn spending is handled within the application of the artifact effect
 						}
 						Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-						Enchanting.show(Dungeon.hero, (Item) spiritForm);
-						Dungeon.hero.sprite.operate(Dungeon.hero.pos);
+						Enchanting.show(Dungeon.getHero(), (Item) spiritForm);
+						Dungeon.getHero().sprite.operate(Dungeon.getHero().pos);
 						armor.charge -= trinityChargeUsePerEffect(spiritForm.getClass());
 						armor.updateQuickslot();
 						hide();
@@ -268,7 +268,7 @@ public class Trinity extends ArmorAbility {
 				add(btnSpirit);
 				top = (int)btnSpirit.bottom();
 
-				btnSpirit.enable(Dungeon.hero.buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(spiritForm.getClass()));
+				btnSpirit.enable(Dungeon.getHero().buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(spiritForm.getClass()));
 			}
 
 			resize(width, top);
@@ -367,8 +367,8 @@ public class Trinity extends ArmorAbility {
 							return enchantment.name();
 						}
 					};
-					if (Dungeon.hero.belongings.weapon() != null){
-						w.image = Dungeon.hero.belongings.weapon().image;
+					if (Dungeon.getHero().belongings.weapon() != null){
+						w.image = Dungeon.getHero().belongings.weapon().image;
 					}
 					w.enchant((Weapon.Enchantment) Reflection.newInstance(cls));
 					w.cursedKnown = true;
@@ -381,8 +381,8 @@ public class Trinity extends ArmorAbility {
 							return glyph.name();
 						}
 					};
-					if (Dungeon.hero.belongings.armor() != null){
-						a.image = Dungeon.hero.belongings.armor().image;
+					if (Dungeon.getHero().belongings.armor() != null){
+						a.image = Dungeon.getHero().belongings.armor().image;
 					}
 					a.inscribe((Armor.Glyph) Reflection.newInstance(cls));
 					a.cursedKnown = true;
@@ -446,18 +446,18 @@ public class Trinity extends ArmorAbility {
 					WndItemConfirm.this.hide();
 
 					if (item instanceof MeleeWeapon) {
-						((Trinity)Dungeon.hero.armorAbility).bodyForm = ((MeleeWeapon) item).enchantment;
+						((Trinity)Dungeon.getHero().armorAbility).bodyForm = ((MeleeWeapon) item).enchantment;
 					} else if (item instanceof Armor) {
-						((Trinity)Dungeon.hero.armorAbility).bodyForm = ((Armor) item).glyph;
+						((Trinity)Dungeon.getHero().armorAbility).bodyForm = ((Armor) item).glyph;
 					} else if (item instanceof Wand || item instanceof MissileWeapon){
-						((Trinity)Dungeon.hero.armorAbility).mindForm = item;
+						((Trinity)Dungeon.getHero().armorAbility).mindForm = item;
 					} else {
-						((Trinity)Dungeon.hero.armorAbility).spiritForm = item;
+						((Trinity)Dungeon.getHero().armorAbility).spiritForm = item;
 					}
-					spell.onSpellCast(tome, Dungeon.hero);
+					spell.onSpellCast(tome, Dungeon.getHero());
 
-					Dungeon.hero.sprite.operate(Dungeon.hero.pos);
-					Enchanting.show(Dungeon.hero, item);
+					Dungeon.getHero().sprite.operate(Dungeon.getHero().pos);
+					Enchanting.show(Dungeon.getHero(), item);
 					Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 				}
 			};
@@ -524,7 +524,7 @@ public class Trinity extends ArmorAbility {
 	}
 
 	public static float trinityChargeUsePerEffect(Class<?> cls){
-		float chargeUse = Dungeon.hero.armorAbility.chargeUse(Dungeon.hero);
+		float chargeUse = Dungeon.getHero().armorAbility.chargeUse(Dungeon.getHero());
 		if (Weapon.Enchantment.class.isAssignableFrom(cls) || Armor.Glyph.class.isAssignableFrom(cls)) {
 			for (Class ench : Weapon.Enchantment.rare) {
 				if (ench.equals(cls)) {

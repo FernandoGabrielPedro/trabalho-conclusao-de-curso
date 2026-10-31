@@ -32,7 +32,9 @@ import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.PlatformSupport;
 
 import java.io.File;
+import java.io.IOException;
 
+import fernandog.tcc.AutoEncoderv3;
 import fernandog.tcc.PixelDungeonEvaluator;
 import fernandog.tcc.PixelDungeonNEAT;
 
@@ -89,7 +91,44 @@ public class ShatteredPixelDungeon extends Game {
 		PixelDungeonNEAT.neatThread.start();
 		//TCC - DEBUG - Inicia o jogo em uma partida
 //		PixelDungeonEvaluator.createNewGame();
-	}
+
+		//TCC debugar autoencoder
+//		new Thread(ShatteredPixelDungeon::testeAutoencoder).start();
+    }
+
+//	public static void testeAutoencoder() {
+//		try {
+//			//resultados promissores: 100 iterações hiddenSize=64 latentSize=32 ~250 frames
+//
+//			PixelDungeonEvaluator.autoencoder = new AutoEncoderv3(PixelDungeonNEAT.imagesWidth*PixelDungeonNEAT.imagesHeight, 64, 32);
+//			byte[][] frames = PixelDungeonEvaluator.screenshotUtil.loadFrames(1000);
+////			PixelDungeonEvaluator.autoencoder.train(new byte[][]{frames[0]}, 200);
+//			PixelDungeonEvaluator.autoencoder.train(frames, 500);
+//			PixelDungeonEvaluator.autoencoder.save(true);
+//			PixelDungeonEvaluator.screenshotUtil.publicSaveRgbToBitmap(PixelDungeonEvaluator.screenshotUtil.unpack(frames[0]), "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/overfitTesteOriginal.png");
+//			float[] latent = PixelDungeonEvaluator.autoencoder.reconstruct(frames[0]);
+//			PixelDungeonEvaluator.screenshotUtil.publicSaveRgbToBitmap(latent, "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/overfitTeste.png");
+//		} catch (Exception e) {
+//			e.printStackTrace();
+////			throw e;
+//		}
+////		try {
+////			byte[][] frames = PixelDungeonEvaluator.autoencoder.loadFrames(50);      // or the PNG loader from earlier
+////			System.out.println("FRAMES CARREGADOS");
+////			PixelDungeonEvaluator.autoencoder.fitMean(frames);
+////			PixelDungeonEvaluator.autoencoder.overfitOne(frames[0], 300);                 // 1) check that it can learn at all
+////
+////			float[] img = PixelDungeonEvaluator.autoencoder.reconstruct(frames[0]);
+////			PixelDungeonEvaluator.screenshotUtil.publicSaveRgbToBitmap(img, "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/overfitTeste.png");
+////
+////			PixelDungeonEvaluator.autoencoder.train(frames, 50, 16);                     // 2) real training; early stopping decides when to quit
+////
+////			PixelDungeonEvaluator.autoencoder.save();
+////		} catch (IOException e) {
+////			e.printStackTrace();
+////			throw new RuntimeException(e);
+////		}
+//	}
 
 	@Override
 	public void finish() {

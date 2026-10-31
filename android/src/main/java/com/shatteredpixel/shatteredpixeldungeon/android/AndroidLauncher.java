@@ -53,10 +53,10 @@ import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 import com.watabou.utils.FileUtils;
 
-import fernandog.android.AutoEncoder;
-import fernandog.android.InterpreterHolder;
 import fernandog.android.ScreenshotUtil;
+//import fernandog.android.deeplearning4jAutoencoder.AutoEncoderv2;
 import fernandog.tcc.PixelDungeonEvaluator;
+import fernandog.tcc.PixelDungeonNEAT;
 
 public class AndroidLauncher extends AndroidApplication {
 	
@@ -160,6 +160,14 @@ public class AndroidLauncher extends AndroidApplication {
 		screenshotUtil.app = this;
 		PixelDungeonEvaluator.screenshotUtil = screenshotUtil;
 
+//		AutoEncoderv2.startDL4J();
+//		AutoEncoderv2 autoencoder = new AutoEncoderv2(PixelDungeonNEAT.imagesWidth * PixelDungeonNEAT.imagesHeight, 128, 32, 0.001);
+//		PixelDungeonEvaluator.autoencoder = autoencoder;
+
+//		AutoencoderPretrainer pretrainer = new AutoencoderPretrainer();
+//		pretrainer.ctx = getContext();
+//		PixelDungeonEvaluator.pretrainer = pretrainer;
+
 		ShatteredPixelDungeon spd = new ShatteredPixelDungeon(support);
 		screenshotUtil.game = spd;
 
@@ -168,6 +176,7 @@ public class AndroidLauncher extends AndroidApplication {
 		var gdxView = initializeForView(spd, config);
 
 		screenshotUtil.sfvw = (GLSurfaceView) gdxView;
+//		Bitmap.createBitmap(screenshotUtil.sfvw.getWidth(), screenshotUtil.sfvw.getHeight(), Bitmap.Config.RGB_565);
 		FrameLayout root = new FrameLayout(this);
 		root.addView(gdxView);
 		setContentView(root);

@@ -102,7 +102,7 @@ public class Ooze extends Buff {
 				target.damage(1, this); //0.5 dmg per turn in sewers
 			}
 
-			if (!target.isAlive() && target == Dungeon.hero) {
+			if (!target.isAlive() && target == Dungeon.getHero()) {
 				Dungeon.fail( this );
 				GLog.n( Messages.get(this, "ondeath") );
 			}

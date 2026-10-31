@@ -190,7 +190,7 @@ public abstract class Actor implements Bundlable {
 			a.time -= min;
 		}
 
-		if (Dungeon.hero != null && all.contains( Dungeon.hero ) && !(Dungeon.level instanceof VaultLevel)) {
+		if (Dungeon.hero != null && all.contains( Dungeon.getHero() ) && !(Dungeon.level instanceof VaultLevel)) {
 			Statistics.duration += min;
 		}
 		now -= min;
@@ -198,7 +198,7 @@ public abstract class Actor implements Bundlable {
 	
 	public static void init() {
 		
-		add( Dungeon.hero );
+		add( Dungeon.getHero() );
 		
 		for (Mob mob : Dungeon.level.mobs) {
 			add( mob );

@@ -282,7 +282,7 @@ public class Dungeon {
 		Imp.Quest.reset();
 
 		hero = new Hero();
-		hero.live();
+		getHero().live();
 		
 		Badges.reset();
 		
@@ -450,7 +450,7 @@ public class Dungeon {
 	//value used for scaling of damage values and other effects.
 	//is usually the dungeon depth, but can be set to 26 when ascending
 	public static int scalingDepth(){
-		if (Dungeon.hero != null && Dungeon.hero.buff(AscensionChallenge.class) != null){
+		if (Dungeon.hero != null && Dungeon.getHero().buff(AscensionChallenge.class) != null){
 			return 26;
 		} else {
 			return depth;
@@ -460,7 +460,7 @@ public class Dungeon {
 	public static boolean interfloorTeleportAllowed(){
 		if (Dungeon.level.locked
 				|| Dungeon.level instanceof MiningLevel
-				|| (Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null)){
+				|| (Dungeon.hero != null && Dungeon.getHero().belongings.getItem(Amulet.class) != null)){
 			return false;
 		}
 		return true;
@@ -483,10 +483,10 @@ public class Dungeon {
 		PathFinder.setMapSize(level.width(), level.height());
 		
 		Dungeon.level = level;
-		hero.pos = pos;
+		getHero().pos = pos;
 
-		if (hero.buff(AscensionChallenge.class) != null){
-			hero.buff(AscensionChallenge.class).onLevelSwitch();
+		if (getHero().buff(AscensionChallenge.class) != null){
+			getHero().buff(AscensionChallenge.class).onLevelSwitch();
 		}
 
 		Mob.restoreAllies( level, pos );
@@ -496,7 +496,7 @@ public class Dungeon {
 		level.addRespawner();
 		
 		for(Mob m : level.mobs){
-			if (m.pos == hero.pos && !Char.hasProp(m, Char.Property.IMMOVABLE)){
+			if (m.pos == getHero().pos && !Char.hasProp(m, Char.Property.IMMOVABLE)){
 				//displace mob
 				for(int i : PathFinder.NEIGHBOURS8){
 					if (Actor.findChar(m.pos+i) == null && level.passable[m.pos + i]){
@@ -507,10 +507,10 @@ public class Dungeon {
 			}
 		}
 		
-		Light light = hero.buff( Light.class );
-		hero.viewDistance = light == null ? level.viewDistance : Math.max( Light.DISTANCE, level.viewDistance );
+		Light light = getHero().buff( Light.class );
+		getHero().viewDistance = light == null ? level.viewDistance : Math.max( Light.DISTANCE, level.viewDistance );
 		
-		hero.curAction = hero.lastAction = null;
+		getHero().curAction = getHero().lastAction = null;
 
 		observe();
 		try {
@@ -709,7 +709,7 @@ public class Dungeon {
 	}
 	
 	public static void saveAll() throws IOException {
-		if (hero != null && (hero.isAlive() || WndResurrect.instance != null)) {
+		if (hero != null && (getHero().isAlive() || WndResurrect.instance != null)) {
 			
 			Actor.fixTime();
 			updateLevelExplored();
@@ -870,7 +870,7 @@ public class Dungeon {
 		info.dailyReplay = bundle.getBoolean( DAILY_REPLAY );
 		info.lastPlayed = bundle.getLong( LAST_PLAYED );
 
-		Hero.preview( info, bundle.getBundle( HERO ) );
+		getHero().preview( info, bundle.getBundle( HERO ) );
 		Statistics.preview( info, bundle );
 	}
 	
@@ -887,7 +887,7 @@ public class Dungeon {
 		updateLevelExplored();
 		Statistics.gameWon = true;
 
-		hero.belongings.identify();
+		getHero().belongings.identify();
 
 		Rankings.INSTANCE.submit( true, cause );
 	}
@@ -900,10 +900,10 @@ public class Dungeon {
 
 	//default to recomputing based on max hero vision, in case vision just shrank/grew
 	public static void observe(){
-		int dist = Math.max(Dungeon.hero.viewDistance, 8);
-		dist *= 1f + 0.25f*Dungeon.hero.pointsInTalent(Talent.FARSIGHT);
+		int dist = Math.max(Dungeon.getHero().viewDistance, 8);
+		dist *= 1f + 0.25f*Dungeon.getHero().pointsInTalent(Talent.FARSIGHT);
 
-		if (Dungeon.hero.buff(MagicalSight.class) != null){
+		if (Dungeon.getHero().buff(MagicalSight.class) != null){
 			dist = Math.max( dist, MagicalSight.DISTANCE );
 		}
 
@@ -921,8 +921,8 @@ public class Dungeon {
 		
 		level.updateFieldOfView(hero, level.heroFOV);
 
-		int x = hero.pos % level.width();
-		int y = hero.pos / level.width();
+		int x = getHero().pos % level.width();
+		int y = getHero().pos / level.width();
 	
 		//left, right, top, bottom
 		int l = Math.max( 0, x - dist );
@@ -942,12 +942,12 @@ public class Dungeon {
 
 		//always visit adjacent tiles, even if they aren't seen
 		for (int i : PathFinder.NEIGHBOURS9){
-			level.visited[hero.pos+i] = true;
+			level.visited[getHero().pos+i] = true;
 		}
 	
 		GameScene.updateFog(l, t, width, height);
 
-		if (hero.buff(MindVision.class) != null || hero.buff(DivineSense.DivineSenseTracker.class) != null){
+		if (getHero().buff(MindVision.class) != null || getHero().buff(DivineSense.DivineSenseTracker.class) != null){
 			for (Mob m : level.mobs.toArray(new Mob[0])){
 				if (m instanceof Mimic && m.alignment == Char.Alignment.NEUTRAL && ((Mimic) m).stealthy()){
 					continue;
@@ -961,7 +961,7 @@ public class Dungeon {
 			}
 		}
 
-		if (hero.buff(Awareness.class) != null){
+		if (getHero().buff(Awareness.class) != null){
 			for (Heap h : level.heaps.valueList()){
 				BArray.or( level.visited, level.heroFOV, h.pos - 1 - level.width(), 3, level.visited );
 				BArray.or( level.visited, level.heroFOV, h.pos - 1, 3, level.visited );
@@ -970,7 +970,7 @@ public class Dungeon {
 			}
 		}
 
-		for (TalismanOfForesight.CharAwareness c : hero.buffs(TalismanOfForesight.CharAwareness.class)){
+		for (TalismanOfForesight.CharAwareness c : getHero().buffs(TalismanOfForesight.CharAwareness.class)){
 			Char ch = (Char) Actor.findById(c.charID);
 			if (ch == null || !ch.isAlive()) continue;
 			BArray.or( level.visited, level.heroFOV, ch.pos - 1 - level.width(), 3, level.visited );
@@ -979,7 +979,7 @@ public class Dungeon {
 			GameScene.updateFog(ch.pos, 2);
 		}
 
-		for (TalismanOfForesight.HeapAwareness h : hero.buffs(TalismanOfForesight.HeapAwareness.class)){
+		for (TalismanOfForesight.HeapAwareness h : getHero().buffs(TalismanOfForesight.HeapAwareness.class)){
 			if (Dungeon.depth != h.depth || Dungeon.branch != h.branch) continue;
 			BArray.or( level.visited, level.heroFOV, h.pos - 1 - level.width(), 3, level.visited );
 			BArray.or( level.visited, level.heroFOV, h.pos - 1, 3, level.visited );
@@ -987,7 +987,7 @@ public class Dungeon {
 			GameScene.updateFog(h.pos, 2);
 		}
 
-		for (RevealedArea a : hero.buffs(RevealedArea.class)){
+		for (RevealedArea a : getHero().buffs(RevealedArea.class)){
 			if (Dungeon.depth != a.depth || Dungeon.branch != a.branch) continue;
 			BArray.or( level.visited, level.heroFOV, a.pos - 1 - level.width(), 3, level.visited );
 			BArray.or( level.visited, level.heroFOV, a.pos - 1, 3, level.visited );

@@ -127,7 +127,7 @@ public class Toolbar extends Component {
 						Item item = Dungeon.quickslot.getItem(i);
 
 						if (item != null && !Dungeon.quickslot.isPlaceholder(i) &&
-								(!Dungeon.hero.belongings.lostInventory() || item.keptThroughLostInventory())){
+								(!Dungeon.getHero().belongings.lostInventory() || item.keptThroughLostInventory())){
 							slotNames[i] = Messages.titleCase(item.name());
 							slotIcons[i] = new ItemSprite(item);
 						} else {
@@ -153,7 +153,7 @@ public class Toolbar extends Component {
 							Item item = Dungeon.quickslot.getItem(idx);
 
 							if (item == null || Dungeon.quickslot.isPlaceholder(idx)
-									|| (Dungeon.hero.belongings.lostInventory() && !item.keptThroughLostInventory())
+									|| (Dungeon.getHero().belongings.lostInventory() && !item.keptThroughLostInventory())
 									|| alt){
 								//TODO would be nice to use a radial menu for this too
 								// Also a bunch of code could be moved out of here into subclasses of RadialMenu
@@ -177,7 +177,7 @@ public class Toolbar extends Component {
 								});
 							} else {
 
-								item.execute(Dungeon.hero);
+								item.execute(Dungeon.getHero());
 								if (item.usesTargeting) {
 									QuickSlotButton.useTargeting(idx);
 								}
@@ -200,7 +200,7 @@ public class Toolbar extends Component {
 			protected void onClick() {
 				if (Dungeon.hero != null &&  Dungeon.isHeroReady() && !GameScene.cancel()) {
 					examining = false;
-					Dungeon.hero.rest(false);
+					Dungeon.getHero().rest(false);
 				}
 			}
 			
@@ -222,7 +222,7 @@ public class Toolbar extends Component {
 			protected boolean onLongClick() {
 				if (Dungeon.hero != null && Dungeon.isHeroReady() && !GameScene.cancel()) {
 					examining = false;
-					Dungeon.hero.rest(true);
+					Dungeon.getHero().rest(true);
 				}
 				return true;
 			}
@@ -235,7 +235,7 @@ public class Toolbar extends Component {
 			protected void onClick() {
 				if (Dungeon.hero != null && Dungeon.isHeroReady() && !GameScene.cancel()) {
 					examining = false;
-					Dungeon.hero.rest(true);
+					Dungeon.getHero().rest(true);
 				}
 			}
 
@@ -251,20 +251,20 @@ public class Toolbar extends Component {
 			@Override
 			protected void onClick() {
 				if (Dungeon.hero != null && Dungeon.isHeroReady() && !GameScene.cancel()) {
-					Dungeon.hero.waitOrPickup = true;
-					if ((Dungeon.level.heaps.get(Dungeon.hero.pos) != null || Dungeon.hero.canSelfTrample())
-						&& Dungeon.hero.handle(Dungeon.hero.pos)){
+					Dungeon.getHero().waitOrPickup = true;
+					if ((Dungeon.level.heaps.get(Dungeon.getHero().pos) != null || Dungeon.getHero().canSelfTrample())
+						&& Dungeon.getHero().handle(Dungeon.getHero().pos)){
 						//trigger hold fast and patient strike here, even if the hero didn't specifically wait
-						if (Dungeon.hero.hasTalent(Talent.HOLD_FAST)){
-							Buff.affect(Dungeon.hero, HoldFast.class).pos = Dungeon.hero.pos;
+						if (Dungeon.getHero().hasTalent(Talent.HOLD_FAST)){
+							Buff.affect(Dungeon.getHero(), HoldFast.class).pos = Dungeon.getHero().pos;
 						}
-						if (Dungeon.hero.hasTalent(Talent.PATIENT_STRIKE)){
-							Buff.affect(Dungeon.hero, Talent.PatientStrikeTracker.class).pos = Dungeon.hero.pos;
+						if (Dungeon.getHero().hasTalent(Talent.PATIENT_STRIKE)){
+							Buff.affect(Dungeon.getHero(), Talent.PatientStrikeTracker.class).pos = Dungeon.getHero().pos;
 						}
-						Dungeon.hero.next();
+						Dungeon.getHero().next();
 					} else {
 						examining = false;
-						Dungeon.hero.rest(false);
+						Dungeon.getHero().rest(false);
 					}
 				}
 			}
@@ -272,7 +272,7 @@ public class Toolbar extends Component {
 			protected boolean onLongClick() {
 				if (Dungeon.hero != null && Dungeon.isHeroReady() && !GameScene.cancel()) {
 					examining = false;
-					Dungeon.hero.rest(true);
+					Dungeon.getHero().rest(true);
 				}
 				return true;
 			}
@@ -293,7 +293,7 @@ public class Toolbar extends Component {
 						examining = true;
 					} else if (examining) {
 						informer.onSelect(null);
-						Dungeon.hero.search(true);
+						Dungeon.getHero().search(true);
 					}
 				}
 			}
@@ -310,7 +310,7 @@ public class Toolbar extends Component {
 			
 			@Override
 			protected boolean onLongClick() {
-				Dungeon.hero.search(true);
+				Dungeon.getHero().search(true);
 				return true;
 			}
 		});
@@ -328,7 +328,7 @@ public class Toolbar extends Component {
 						GameScene.toggleInvPane();
 					} else {
 						if (!GameScene.cancel()) {
-							GameScene.show(new WndBag(Dungeon.hero.belongings.backpack));
+							GameScene.show(new WndBag(Dungeon.getHero().belongings.backpack));
 						}
 					}
 				}
@@ -394,7 +394,7 @@ public class Toolbar extends Component {
 			@Override
 			protected void onClick() {
 				if (Dungeon.hero != null && Dungeon.isHeroReady() && !GameScene.cancel()) {
-					ArrayList<Bag> bags = Dungeon.hero.belongings.getBags();
+					ArrayList<Bag> bags = Dungeon.getHero().belongings.getBags();
 					String[] names = new String[bags.size()];
 					Image[] images = new Image[bags.size()];
 					for (int i = 0; i < bags.size(); i++){
@@ -419,11 +419,11 @@ public class Toolbar extends Component {
 
 							for(Item i : bag.items){
 								if (i instanceof Bag) items.remove(i);
-								if (Dungeon.hero.belongings.lostInventory() && !i.keptThroughLostInventory()) items.remove(i);
+								if (Dungeon.getHero().belongings.lostInventory() && !i.keptThroughLostInventory()) items.remove(i);
 							}
 
 							if (idx == 0){
-								Belongings b = Dungeon.hero.belongings;
+								Belongings b = Dungeon.getHero().belongings;
 								if (b.ring() != null) items.add(0, b.ring());
 								if (b.misc() != null) items.add(0, b.misc());
 								if (b.artifact() != null) items.add(0, b.artifact());
@@ -460,7 +460,7 @@ public class Toolbar extends Component {
 									super.onSelect(idx, alt);
 									Item item = items.get(idx);
 									if (alt && item.defaultAction() != null) {
-										item.execute(Dungeon.hero);
+										item.execute(Dungeon.getHero());
 									} else {
 										InventoryPane.clearTargetingSlot();
 										Game.scene().addToFront(new WndUseItem(null, item));

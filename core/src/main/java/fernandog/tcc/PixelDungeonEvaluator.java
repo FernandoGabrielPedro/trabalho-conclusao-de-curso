@@ -4,6 +4,7 @@ import com.badlogic.gdx.utils.FloatArray;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
@@ -19,6 +20,8 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 
+import org.w3c.dom.ranges.Range;
+
 import java.io.ByteArrayOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -28,13 +31,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.PriorityQueue;
+import java.util.Queue;
 import java.util.Random;
 
 import jneat.config.NEATConfig;
 import jneat.core.Genome;
 import jneat.evolution.FitnessEvaluator;
 import jneat.network.NeuralNetwork;
+import kotlin.ranges.IntRange;
 
 public class PixelDungeonEvaluator implements FitnessEvaluator {
     private final NEATConfig config;
@@ -57,19 +64,30 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
     public static int turnsSpentSamePosToDie = 200;
 
     public static ScreenshotUtilInterface screenshotUtil;
-    public static AutoEncoderInterface autoEncoder;
+
+    public static boolean inactiveDuringTurn = false; //Para filtrar frames identicos
+    public static Queue<Integer> positionVetor = new LinkedList<>(); //Para filtro de frames
 
 
     public static final ArrayList<Integer> pisosAlcancadosList = new ArrayList<Integer>();
     public static final ArrayList<Integer> inimigosDerrotadosList = new ArrayList<Integer>();
     public static int inimigosDerrotados = 0;
 
+//    public static AutoencoderPretrainerInterface pretrainer;
+//    public static SimpleAutoencoder autoencoder;// = new SimpleAutoencoder(84 * 84, 256, 32, 42L);
+    public static AutoEncoderv3 autoencoder;
+    public static ScreenshotReplayBuffer replayBuffer;// = new ScreenshotReplayBuffer(2000);
+//    public static ScreenshotReplayBuffer agentBuffer;
+
+//    public int totalTurnsToDieForAutoEncoder = 500;
+//    public int totalTurnsSpent = 0;
+
     @Override
     public void evaluatePopulation(List<Genome> population) {
         inimigosDerrotadosList.clear();
         pisosAlcancadosList.clear();
         int agtNumber = 0;
-//        SPDSettings.customSeed(generateRandomSeed());
+        SPDSettings.customSeed(generateRandomSeed());
         for (Genome genome : population) {
             fitness = 0;
             NeuralNetwork net;
@@ -90,12 +108,13 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
                 delayInputProcessing(1000);
             }
 
-            QuickSlotButton.set(0, Dungeon.hero.belongings.getItem(Food.class));
+            QuickSlotButton.set(0, Dungeon.getHero().belongings.getItem(Food.class));
             //Potion of healing slottada ao pegar (Item.doPickUp)
-            QuickSlotButton.set(2, Dungeon.hero.belongings.getItem(Waterskin.class));
+            QuickSlotButton.set(2, Dungeon.getHero().belongings.getItem(Waterskin.class));
 
             gameInProgress = true;
             turnsSpentSamePos = 0;
+//            totalTurnsSpent = 0;
 
             inimigosDerrotados = 0;
 //            while (testeAndroid)
@@ -108,10 +127,11 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 //                Dungeon.
 //                testeAndroid.gerarScreenshotScreenshotty();
 
-                if(Dungeon.hero.pos == lastHeroPos)
+                if(Dungeon.getHero().pos == lastHeroPos)
                     turnsSpentSamePos++;
                 else
                     turnsSpentSamePos = 0;
+//                totalTurnsSpent++;
 
                 while (openedWindow) {
                     delayInputProcessing(500);
@@ -129,16 +149,20 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
                     executeOutput(networkOutput);
                 }
 
-                if(turnsSpentSamePos >= turnsSpentSamePosToDie) {
-                    Dungeon.hero.damage(999999, Dungeon.hero);
-                } else lastHeroPos = Dungeon.hero.pos;
+                if(turnsSpentSamePos >= turnsSpentSamePosToDie /*|| totalTurnsSpent >= 500*/) {
+                    Dungeon.getHero().damage(999999, Dungeon.getHero());
+                } else lastHeroPos = Dungeon.getHero().pos;
+                if (positionVetor.size() > 30) positionVetor.remove();
+                positionVetor.add(Dungeon.getHero().pos);
             }
             inimigosDerrotadosList.add(inimigosDerrotados);
             pisosAlcancadosList.add(Dungeon.depth);
             System.out.println("Gen: " + currentGen + "\nAgt: " + agtNumber + "\nFit: " + fitness);
             genome.setFitness(fitness);
             agtNumber++;
+//            selectAgentBufferImages();
         }
+//        if(PixelDungeonNEAT.isAENeat) autoencoder.train(replayBuffer.toArray(), /* epochs */ 3, /* learningRate */ 0.005f);
         escreverRelatorio(population);
     }
 
@@ -156,8 +180,8 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
         List<Double> inputsList = new ArrayList<Double>();
 
         //POS aumenta linearmente para X e dá a volta quando Y
-        int heroPosX = Dungeon.hero.pos % Dungeon.level.width();
-        int heroPosY = (Dungeon.hero.pos - heroPosX) / Dungeon.level.width();
+        int heroPosX = Dungeon.getHero().pos % Dungeon.level.width();
+        int heroPosY = (Dungeon.getHero().pos - heroPosX) / Dungeon.level.width();
 
         //Adiciona quadrados Adjascentes
         for(int y = heroPosY-3; y <= heroPosY+3; y++) {
@@ -166,14 +190,14 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
             }
         }
         //Adiciona outros status
-        inputsList.add((double) Dungeon.hero.HT); //Vida Total
-        inputsList.add((double) Dungeon.hero.HP); //Vida Atual
-        inputsList.add((double) Dungeon.hero.STR()); //Força
-        inputsList.add((double) Dungeon.hero.belongings.attackingWeapon().damageRoll(Dungeon.hero)); //Val. ataque da arma
-        inputsList.add((double) Dungeon.hero.belongings.armor().DRMax()); //Val. defesa da armadura
-        inputsList.add((double) ((Dungeon.hero.belongings.getItem(Food.class) != null) ? Dungeon.hero.belongings.getItem(Food.class).quantity() : 0)); //Quantidade de alimento
-        inputsList.add((double) ((Dungeon.hero.belongings.getItem(PotionOfHealing.class) != null) ? Dungeon.hero.belongings.getItem(PotionOfHealing.class).quantity() : 0)); //Quantidade de poções de cura
-        inputsList.add((double) ((Dungeon.hero.belongings.getItem(Waterskin.class) != null) ? Dungeon.hero.belongings.getItem(Waterskin.class).getVolume() : 0)); //Quantidade de dewdrops
+        inputsList.add((double) Dungeon.getHero().HT); //Vida Total
+        inputsList.add((double) Dungeon.getHero().HP); //Vida Atual
+        inputsList.add((double) Dungeon.getHero().STR()); //Força
+        inputsList.add((double) Dungeon.getHero().belongings.attackingWeapon().damageRoll(Dungeon.getHero())); //Val. ataque da arma
+        inputsList.add((double) Dungeon.getHero().belongings.armor().DRMax()); //Val. defesa da armadura
+        inputsList.add((double) ((Dungeon.getHero().belongings.getItem(Food.class) != null) ? Dungeon.getHero().belongings.getItem(Food.class).quantity() : 0)); //Quantidade de alimento
+        inputsList.add((double) ((Dungeon.getHero().belongings.getItem(PotionOfHealing.class) != null) ? Dungeon.getHero().belongings.getItem(PotionOfHealing.class).quantity() : 0)); //Quantidade de poções de cura
+        inputsList.add((double) ((Dungeon.getHero().belongings.getItem(Waterskin.class) != null) ? Dungeon.getHero().belongings.getItem(Waterskin.class).getVolume() : 0)); //Quantidade de dewdrops
         inputsList.add((double) ((Arrays.stream(Actor.getAll()).anyMatch(o -> o.getClass() == Hunger.class)) ?
                 ((((Hunger) Arrays.stream(Actor.getAll()).filter(o -> o.getClass() == Hunger.class).findFirst().get()).isStarving()) ? 1 : 0)
                 : 0)); //Boolean de fome
@@ -185,11 +209,23 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
     }
 
     public double[] generateInputsAENeat() {
-        FloatArray pixelInputs = screenshotUtil.gerarScreenshot();
-        float[] pixelArray = pixelInputs.toArray();
+//        delayInputProcessing(2000);
+//        FloatArray pixelInputs = screenshotUtil.gerarScreenshot();
+//        float[] pixelArray = pixelInputs.toArray();
+////        screenshotUtil.rgbToBitmapSaveImage(pixelArray, PixelDungeonNEAT.imagesWidth, PixelDungeonNEAT.imagesHeight, "pixelarray.png");
+//
+//        replayBuffer.add(pixelArray);
+//
+////        float[] returnArray = autoencoder.forward(pixelArray);
+//        pixelArray = autoencoder.forward(pixelArray);
+//        //^ tá saindo errado parece que sai só os primeiros 32 pixels
+////        screenshotUtil.rgbToBitmapSaveImage(pixelArray, PixelDungeonNEAT.imagesWidth, PixelDungeonNEAT.imagesHeight, "returnarray.png");
+////        screenshotUtil.rgbToBitmapSaveImage(returnArray, 4, 8, "returnarray.png");
+//
+//        FloatArray resized2 = screenshotUtil.rgbToBitmapDownscaleImage(pixelArray, PixelDungeonNEAT.imagesWidth, PixelDungeonNEAT.imagesHeight, PixelDungeonNEAT.imagesWidthDownscaled, PixelDungeonNEAT.imagesHeightDownscaled);
 
-        double[] inputs = convertFloatsToDoubles(pixelArray);
-
+        float[] finalPixelArray = screenshotUtil.generateInputsAENeat().toArray();
+        double[] inputs = convertFloatsToDoubles(finalPixelArray);
         return inputs;
     }
 
@@ -217,19 +253,19 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
             case 8: executeKeyInput(31); break; //C -> Sudeste
 
             case 9: //1 -> Comer Alimento
-                if (Dungeon.hero.belongings.getItem(Food.class) != null)
+                if (Dungeon.getHero().belongings.getItem(Food.class) != null)
                     executeKeyInput(8);
                 else
                     executeKeyInput(47); //S -> Esperar / Pegar item
                 break;
             case 10: //2 -> Usar poção de vida
-                if (Dungeon.hero.belongings.getItem(PotionOfHealing.class) != null)
+                if (Dungeon.getHero().belongings.getItem(PotionOfHealing.class) != null)
                     executeKeyInput(9);
                 else
                     executeKeyInput(47); //S -> Esperar / Pegar item
                 break;
             case 11: //3 -> Usar waterskin
-                if (Dungeon.hero.belongings.getItem(Waterskin.class).getVolume() > 0)
+                if (Dungeon.getHero().belongings.getItem(Waterskin.class).getVolume() > 0)
                     executeKeyInput(10);
                 else
                     executeKeyInput(47); //S -> Esperar / Pegar item
@@ -351,8 +387,8 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 
     //Ficará aqui pra aprender com os erros do passado
     public static void testePosicaoTamanhoEtc() {
-        int heroPosX = Dungeon.hero.pos % Dungeon.level.width();
-        int heroPosY = (Dungeon.hero.pos - heroPosX) / Dungeon.level.width();
+        int heroPosX = Dungeon.getHero().pos % Dungeon.level.width();
+        int heroPosY = (Dungeon.getHero().pos - heroPosX) / Dungeon.level.width();
         int linearPos = Dungeon.level.height() * heroPosY + heroPosX;
     }
 
@@ -417,4 +453,37 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
             e.printStackTrace();
         }
     }
+
+
+    public static final String docRelatorioAutoencoder = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/relatorioAutoencoder.txt";
+
+    public static void escreverRelatorioAutoencoder(int it, double trainErr, double netErr, double errPerc) {
+        String relatorioGeracao = "";
+
+        relatorioGeracao += "Geração: " + currentGen + "\n";
+        relatorioGeracao += "Iteração: " + it + "\n";
+        relatorioGeracao += "Training Error (Loss): " + trainErr + "\n";
+        relatorioGeracao += "Network Error: " + netErr + "\n";
+        relatorioGeracao += "Error% over Baseline: " + errPerc + "\n";
+        relatorioGeracao += "-----\n";
+
+        try {
+            FileWriter writer = new FileWriter(docRelatorioAutoencoder, true);
+            writer.write(relatorioGeracao);
+            writer.close();
+            System.out.println("String appended successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+//    public static void selectAgentBufferImages() {
+//        float[][] agtArray = agentBuffer.toArray();
+//        Random random = new Random();
+//        for(int i = 0; i < replayBuffer.capacity() / PixelDungeonNEAT.populationSize; i++) {
+//            int randomNumber = random.ints(1).sum() % agentBuffer.size();
+//            if (randomNumber < 0) randomNumber = randomNumber * -1;
+//            replayBuffer.add(agtArray[randomNumber]);
+//        }
+//    }
 }

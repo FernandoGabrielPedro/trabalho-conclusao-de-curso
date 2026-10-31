@@ -135,9 +135,9 @@ abstract public class Weapon extends KindOfWeapon {
 		if (attacker.buff(MagicImmune.class) == null) {
 			Enchantment trinityEnchant = null;
 			//only when it's the hero or a char that uses the hero's weapon
-			if (Dungeon.hero.buff(BodyForm.BodyFormBuff.class) != null && this instanceof MeleeWeapon
-					&& (attacker == Dungeon.hero || attacker instanceof MirrorImage || attacker instanceof ShadowClone.ShadowAlly)){
-				trinityEnchant = Dungeon.hero.buff(BodyForm.BodyFormBuff.class).enchant();
+			if (Dungeon.getHero().buff(BodyForm.BodyFormBuff.class) != null && this instanceof MeleeWeapon
+					&& (attacker == Dungeon.getHero() || attacker instanceof MirrorImage || attacker instanceof ShadowClone.ShadowAlly)){
+				trinityEnchant = Dungeon.getHero().buff(BodyForm.BodyFormBuff.class).enchant();
 				if (enchantment != null && trinityEnchant != null && trinityEnchant.getClass() == enchantment.getClass()){
 					trinityEnchant = null;
 				}
@@ -187,8 +187,8 @@ abstract public class Weapon extends KindOfWeapon {
 			return damage;
 		}
 		
-		if (!levelKnown && attacker == Dungeon.hero) {
-			float uses = Math.min( availableUsesToID, Talent.itemIDSpeedFactor(Dungeon.hero, this) );
+		if (!levelKnown && attacker == Dungeon.getHero()) {
+			float uses = Math.min( availableUsesToID, Talent.itemIDSpeedFactor(Dungeon.getHero(), this) );
 			availableUsesToID -= uses;
 			usesLeftToID -= uses;
 			if (usesLeftToID <= 0) {
@@ -406,8 +406,8 @@ abstract public class Weapon extends KindOfWeapon {
 	
 	@Override
 	public String name() {
-		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
-			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
+		if (isEquipped(Dungeon.getHero()) && !hasCurseEnchant() && Dungeon.getHero().buff(HolyWeapon.HolyWepBuff.class) != null
+			&& (Dungeon.getHero().subClass != HeroSubClass.PALADIN || enchantment == null)){
 				return Messages.get(HolyWeapon.class, "ench_name", super.name());
 			} else {
 				return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.name(super.name()) : super.name();
@@ -453,7 +453,7 @@ abstract public class Weapon extends KindOfWeapon {
 		enchantment = ench;
 		updateQuickslot();
 		if (ench != null && isIdentified() && Dungeon.hero != null
-				&& Dungeon.isHeroAlive() && Dungeon.hero.belongings.contains(this)){
+				&& Dungeon.isHeroAlive() && Dungeon.getHero().belongings.contains(this)){
 			Catalog.setSeen(ench.getClass());
 			Statistics.itemTypesDiscovered.add(ench.getClass());
 		}
@@ -502,8 +502,8 @@ abstract public class Weapon extends KindOfWeapon {
 
 	@Override
 	public ItemSprite.Glowing glowing() {
-		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
-				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
+		if (isEquipped(Dungeon.getHero()) && !hasCurseEnchant() && Dungeon.getHero().buff(HolyWeapon.HolyWepBuff.class) != null
+				&& (Dungeon.getHero().subClass != HeroSubClass.PALADIN || enchantment == null)){
 			return HOLY;
 		} else {
 			return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.glowing() : null;

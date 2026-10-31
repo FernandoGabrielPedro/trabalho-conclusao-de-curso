@@ -87,7 +87,7 @@ public class Chasm implements Hero.Doom {
 							@Override
 							protected void onSelect( int index ) {
 //								if (index == 0 && elapsed > 0.2f) {
-									if (Dungeon.hero.pos == heroPos) {
+									if (Dungeon.getHero().pos == heroPos) {
 										jumpConfirmed = true;
 										hero.resume();
 									}
@@ -113,7 +113,7 @@ public class Chasm implements Hero.Doom {
 		Level.beforeTransition();
 
 		if (Dungeon.isHeroAlive()) {
-			Dungeon.hero.interrupt();
+			Dungeon.getHero().interrupt();
 			InterlevelScene.mode = InterlevelScene.Mode.FALL;
 			if (Dungeon.level instanceof RegularLevel &&
 						((RegularLevel)Dungeon.level).room( pos ) instanceof WeakFloorRoom){
@@ -124,7 +124,7 @@ public class Chasm implements Hero.Doom {
 			}
 			Game.switchScene( InterlevelScene.class );
 		} else {
-			Dungeon.hero.sprite.visible = false;
+			Dungeon.getHero().sprite.visible = false;
 		}
 	}
 
@@ -138,7 +138,7 @@ public class Chasm implements Hero.Doom {
 
 	public static void heroLand() {
 		
-		Hero hero = Dungeon.hero;
+		Hero hero = Dungeon.getHero();
 		
 		ElixirOfFeatherFall.FeatherBuff b = hero.buff(ElixirOfFeatherFall.FeatherBuff.class);
 		

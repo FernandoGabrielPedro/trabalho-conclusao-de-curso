@@ -69,7 +69,7 @@ public class ResumeIndicator extends Tag {
 	protected void onClick() {
 		super.onClick();
 		if (Dungeon.isHeroReady()) {
-			Dungeon.hero.resume();
+			Dungeon.getHero().resume();
 		}
 	}
 
@@ -82,8 +82,8 @@ public class ResumeIndicator extends Tag {
 	public void update() {
 		if (!Dungeon.isHeroAlive())
 			visible = false;
-		else if (visible != (Dungeon.hero.lastAction != null)){
-			visible = Dungeon.hero.lastAction != null;
+		else if (visible != (Dungeon.getHero().lastAction != null)){
+			visible = Dungeon.getHero().lastAction != null;
 			if (visible)
 				flash();
 		}

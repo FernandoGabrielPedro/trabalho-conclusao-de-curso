@@ -65,7 +65,7 @@ public class Blacksmith extends NPC {
 
 	@Override
 	protected boolean act() {
-		if (Dungeon.hero.buff(AscensionChallenge.class) != null){
+		if (Dungeon.getHero().buff(AscensionChallenge.class) != null){
 			die(null);
 			Notes.remove( landmark() );
 			return true;
@@ -80,7 +80,7 @@ public class Blacksmith extends NPC {
 		
 		sprite.turnTo( pos, c.pos );
 
-		if (c != Dungeon.hero){
+		if (c != Dungeon.getHero()){
 			return true;
 		}
 		
@@ -89,7 +89,7 @@ public class Blacksmith extends NPC {
 			String msg1 = "";
 			String msg2 = "";
 
-			switch (Dungeon.hero.heroClass){
+			switch (Dungeon.getHero().heroClass){
 				case WARRIOR:   msg1 += Messages.get(Blacksmith.this, "intro_quest_warrior"); break;
 				case MAGE:      msg1 += Messages.get(Blacksmith.this, "intro_quest_mage"); break;
 				case ROGUE:     msg1 += Messages.get(Blacksmith.this, "intro_quest_rogue"); break;
@@ -119,10 +119,10 @@ public class Blacksmith extends NPC {
 							Quest.given = true;
 							Quest.completed = false;
 							Item pick = Quest.pickaxe != null ? Quest.pickaxe : new Pickaxe();
-							if (pick.doPickUp( Dungeon.hero )) {
-								GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", pick.name()) ));
+							if (pick.doPickUp( Dungeon.getHero() )) {
+								GLog.i( Messages.capitalize(Messages.get(Dungeon.getHero(), "you_now_have", pick.name()) ));
 							} else {
-								Dungeon.level.drop( pick, Dungeon.hero.pos ).sprite.drop();
+								Dungeon.level.drop( pick, Dungeon.getHero().pos ).sprite.drop();
 							}
 							Quest.pickaxe = null;
 
@@ -152,9 +152,9 @@ public class Blacksmith extends NPC {
 				public void call() {
 					//in case game was closed during smith reward selection
 					if (Quest.smithRewards != null && Quest.smiths > 0){
-						GameScene.show( new WndBlacksmith.WndSmith( Blacksmith.this, Dungeon.hero ) );
+						GameScene.show( new WndBlacksmith.WndSmith( Blacksmith.this, Dungeon.getHero() ) );
 					} else {
-						GameScene.show(new WndBlacksmith(Blacksmith.this, Dungeon.hero));
+						GameScene.show(new WndBlacksmith(Blacksmith.this, Dungeon.getHero()));
 					}
 				}
 			});
@@ -451,20 +451,20 @@ public class Blacksmith extends NPC {
 			completed = true;
 
 			favor = 0;
-			DarkGold gold = Dungeon.hero.belongings.getItem(DarkGold.class);
+			DarkGold gold = Dungeon.getHero().belongings.getItem(DarkGold.class);
 			if (gold != null){
 				favor += Math.min(2000, gold.quantity()*50);
-				gold.detachAll(Dungeon.hero.belongings.backpack);
+				gold.detachAll(Dungeon.getHero().belongings.backpack);
 			}
 
-			Pickaxe pick = Dungeon.hero.belongings.getItem(Pickaxe.class);
-			if (pick.isEquipped(Dungeon.hero)) {
+			Pickaxe pick = Dungeon.getHero().belongings.getItem(Pickaxe.class);
+			if (pick.isEquipped(Dungeon.getHero())) {
 				boolean wasCursed = pick.cursed;
 				pick.cursed = false; //so that it can always be removed
-				pick.doUnequip(Dungeon.hero, false);
+				pick.doUnequip(Dungeon.getHero(), false);
 				pick.cursed = wasCursed;
 			}
-			pick.detach(Dungeon.hero.belongings.backpack);
+			pick.detach(Dungeon.getHero().belongings.backpack);
 			Quest.pickaxe = pick;
 
 			if (bossBeaten) favor += 1000;

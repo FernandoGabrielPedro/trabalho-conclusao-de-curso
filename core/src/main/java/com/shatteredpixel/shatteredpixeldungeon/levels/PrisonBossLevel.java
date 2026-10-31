@@ -335,7 +335,7 @@ public class PrisonBossLevel extends Level {
 			}
 		}
 		
-		for (HeavyBoomerang.CircleBack b : Dungeon.hero.buffs(HeavyBoomerang.CircleBack.class)){
+		for (HeavyBoomerang.CircleBack b : Dungeon.getHero().buffs(HeavyBoomerang.CircleBack.class)){
 			if (b.activeDepth() == Dungeon.depth
 					&& (safeArea == null || !safeArea.inside(cellToPoint(b.returnPos())))){
 				storedItems.add(b.cancel());
@@ -436,7 +436,7 @@ public class PrisonBossLevel extends Level {
 				//moves intelligent allies with the hero, preferring closer pos to cell door
 				int doorPos = pointToCell(tenguCellDoor);
 				Mob.holdAllies(this, doorPos);
-				Mob.restoreAllies(this, Dungeon.hero.pos, doorPos);
+				Mob.restoreAllies(this, Dungeon.getHero().pos, doorPos);
 				
 				tengu.state = tengu.HUNTING;
 				tengu.pos = tenguPos;
@@ -479,7 +479,7 @@ public class PrisonBossLevel extends Level {
 
 			case FIGHT_PAUSE:
 				
-				Dungeon.hero.interrupt();
+				Dungeon.getHero().interrupt();
 				
 				clearEntities( pauseSafeArea );
 				
@@ -503,11 +503,11 @@ public class PrisonBossLevel extends Level {
 				
 				unseal();
 				
-				Dungeon.hero.interrupt();
-				Dungeon.hero.pos = tenguCell.left+4 + (tenguCell.top+2)*width();
-				Dungeon.hero.sprite.interruptMotion();
-				Dungeon.hero.sprite.place(Dungeon.hero.pos);
-				Camera.main.snapTo(Dungeon.hero.sprite.center());
+				Dungeon.getHero().interrupt();
+				Dungeon.getHero().pos = tenguCell.left+4 + (tenguCell.top+2)*width();
+				Dungeon.getHero().sprite.interruptMotion();
+				Dungeon.getHero().sprite.place(Dungeon.getHero().pos);
+				Camera.main.snapTo(Dungeon.getHero().sprite.center());
 				
 				tengu.pos = pointToCell(tenguCellCenter);
 				tengu.sprite.place(tengu.pos);
@@ -526,12 +526,12 @@ public class PrisonBossLevel extends Level {
 				for (Mob m : allies){
 					do{
 						m.pos = randomTenguCellPos();
-					} while (findMob(m.pos) != null || m.pos == Dungeon.hero.pos);
+					} while (findMob(m.pos) != null || m.pos == Dungeon.getHero().pos);
 					if (m.sprite != null) m.sprite.place(m.pos);
 					mobs.add(m);
 				}
 				
-				tengu.die(Dungeon.hero);
+				tengu.die(Dungeon.getHero());
 				
 				clearEntities(tenguCell);
 				cleanMapState();
@@ -566,7 +566,7 @@ public class PrisonBossLevel extends Level {
 	
 	@Override
 	public void occupyCell(Char ch) {
-		if (ch == Dungeon.hero){
+		if (ch == Dungeon.getHero()){
 			switch (state){
 				case START:
 					if (cellToPoint(ch.pos).y > tenguCell.top){
@@ -660,7 +660,7 @@ public class PrisonBossLevel extends Level {
 	public void placeTrapsInTenguCell(float fill){
 		
 		Point tenguPoint = cellToPoint(tengu.pos);
-		Point heroPoint = cellToPoint(Dungeon.hero.pos);
+		Point heroPoint = cellToPoint(Dungeon.getHero().pos);
 		
 		PathFinder.setMapSize(7, 7);
 		

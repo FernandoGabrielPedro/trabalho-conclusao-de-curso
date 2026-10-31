@@ -155,7 +155,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		turnTo( ch.pos, Random.Int( Dungeon.level.length() ) );
 		renderShadow = true;
 		
-		if (ch != Dungeon.hero) {
+		if (ch != Dungeon.getHero()) {
 			if (health == null) {
 				health = new CharHealthIndicator(ch);
 			} else {

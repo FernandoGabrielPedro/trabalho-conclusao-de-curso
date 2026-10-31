@@ -84,7 +84,7 @@ public class Invisibility extends FlavourBuff {
 	public static void dispel() {
 		if (Dungeon.hero == null) return;
 
-		dispel(Dungeon.hero);
+		dispel(Dungeon.getHero());
 	}
 
 	public static void dispel(Char ch){

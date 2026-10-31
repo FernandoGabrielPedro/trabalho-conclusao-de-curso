@@ -20,6 +20,8 @@ dependencies {
 //    implementation 'org.junit.jupiter:junit-jupiter-engine:5.13.0-M3'
     annotationProcessor 'org.projectlombok:lombok:1.18.42'
 
+    implementation 'org.encog:encog-core:3.4'
+
 //    implementation 'com.google.ai.edge.litert:litert-api:2.2.0'
 //    implementation ('com.google.ai.edge.litert:litert-api:2.2.0') {
 //        exclude group: 'androidx.work', module: 'work-runtime'

@@ -258,29 +258,29 @@ public class SentryRoom extends SpecialRoom {
 			}
 
 			if (Dungeon.hero != null){
-				if (fieldOfView[Dungeon.hero.pos]
-						&& Dungeon.level.map[Dungeon.hero.pos] == Terrain.EMPTY_SP
-						&& room.inside(Dungeon.level.cellToPoint(Dungeon.hero.pos))
-						&& !Dungeon.hero.belongings.lostInventory()){
+				if (fieldOfView[Dungeon.getHero().pos]
+						&& Dungeon.level.map[Dungeon.getHero().pos] == Terrain.EMPTY_SP
+						&& room.inside(Dungeon.level.cellToPoint(Dungeon.getHero().pos))
+						&& !Dungeon.getHero().belongings.lostInventory()){
 
 					if (curChargeDelay > 0.001f){ //helps prevent rounding errors
 						if (curChargeDelay == initialChargeDelay) {
 							((SentrySprite) sprite).charge();
 						}
-						curChargeDelay -= Dungeon.hero.cooldown();
+						curChargeDelay -= Dungeon.getHero().cooldown();
 						//pity mechanic so mistaps don't get people instakilled
-						if (Dungeon.hero.cooldown() >= 0.34f){
-							Dungeon.hero.interrupt();
+						if (Dungeon.getHero().cooldown() >= 0.34f){
+							Dungeon.getHero().interrupt();
 						}
 					}
 
 					if (curChargeDelay <= .001f){
 						curChargeDelay = 1f;
-						sprite.zap(Dungeon.hero.pos);
+						sprite.zap(Dungeon.getHero().pos);
 						((SentrySprite) sprite).charge();
 					}
 
-					spend(Dungeon.hero.cooldown());
+					spend(Dungeon.getHero().cooldown());
 					return true;
 
 				} else {
@@ -288,7 +288,7 @@ public class SentryRoom extends SpecialRoom {
 					sprite.idle();
 				}
 
-				spend(Dungeon.hero.cooldown());
+				spend(Dungeon.getHero().cooldown());
 			} else {
 				spend(1f);
 			}
@@ -296,15 +296,15 @@ public class SentryRoom extends SpecialRoom {
 		}
 
 		public void onZapComplete(){
-			if (hit(this, Dungeon.hero, true)) {
-				Dungeon.hero.damage(Random.NormalIntRange(2 + Dungeon.depth / 2, 4 + Dungeon.depth), new Eye.DeathGaze());
+			if (hit(this, Dungeon.getHero(), true)) {
+				Dungeon.getHero().damage(Random.NormalIntRange(2 + Dungeon.depth / 2, 4 + Dungeon.depth), new Eye.DeathGaze());
 				if (!Dungeon.isHeroAlive()) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail(this);
 					GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
 				}
 			} else {
-				Dungeon.hero.sprite.showStatus( CharSprite.NEUTRAL,  Dungeon.hero.defenseVerb() );
+				Dungeon.getHero().sprite.showStatus( CharSprite.NEUTRAL,  Dungeon.getHero().defenseVerb() );
 			}
 		}
 

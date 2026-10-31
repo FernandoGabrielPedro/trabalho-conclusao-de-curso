@@ -96,7 +96,7 @@ public abstract class Trap implements Bundlable {
 	public void trigger() {
 		if (active) {
 			//TCC - Caso heroi ative então perde fitness
-			if (Dungeon.hero.pos == this.pos)
+			if (Dungeon.getHero().pos == this.pos)
 				fitness += TabelaFitness.fitPisarArmadilha;
 			if (Dungeon.level.heroFOV[pos]) {
 				Sample.INSTANCE.play(Assets.Sounds.TRAP);

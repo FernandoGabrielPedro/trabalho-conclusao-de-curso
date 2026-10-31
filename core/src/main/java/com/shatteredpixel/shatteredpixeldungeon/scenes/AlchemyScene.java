@@ -249,7 +249,7 @@ public class AlchemyScene extends PixelScene {
 			@Override
 			protected void onClick() {
 						if (Dungeon.hero != null) {
-							ArrayList<Bag> bags = Dungeon.hero.belongings.getBags();
+							ArrayList<Bag> bags = Dungeon.getHero().belongings.getBags();
 
 							String[] names = new String[bags.size()];
 							Image[] images = new Image[bags.size()];
@@ -274,7 +274,7 @@ public class AlchemyScene extends PixelScene {
 									ArrayList<Item> items = (ArrayList<Item>) bag.items.clone();
 
 									for(Item i : bag.items){
-										if (Dungeon.hero.belongings.lostInventory() && !i.keptThroughLostInventory()) items.remove(i);
+										if (Dungeon.getHero().belongings.lostInventory() && !i.keptThroughLostInventory()) items.remove(i);
 										if (!Recipe.usableInRecipe(i)) items.remove(i);
 									}
 
@@ -309,9 +309,9 @@ public class AlchemyScene extends PixelScene {
 													for (int i = 0; i < inputs.length; i++) {
 														if (inputs[i].item() == null) {
 															if (item instanceof LiquidMetal || item instanceof MissileWeapon){
-																inputs[i].item(item.detachAll(Dungeon.hero.belongings.backpack));
+																inputs[i].item(item.detachAll(Dungeon.getHero().belongings.backpack));
 															} else {
-																inputs[i].item(item.detach(Dungeon.hero.belongings.backpack));
+																inputs[i].item(item.detach(Dungeon.getHero().belongings.backpack));
 															}
 															break;
 														}
@@ -361,7 +361,7 @@ public class AlchemyScene extends PixelScene {
 			protected void onClick() {
 				super.onClick();
 				if (lastRecipe != null){
-					populate(lastIngredients, Dungeon.hero.belongings);
+					populate(lastIngredients, Dungeon.getHero().belongings);
 				}
 			}
 
@@ -533,7 +533,7 @@ public class AlchemyScene extends PixelScene {
 		align(btnGuide);
 		add(btnGuide);
 
-		TrinketCatalyst cata = Dungeon.hero.belongings.getItem(TrinketCatalyst.class);
+		TrinketCatalyst cata = Dungeon.getHero().belongings.getItem(TrinketCatalyst.class);
 		if (cata != null && cata.hasRolledTrinkets()){
 			addToFront(new TrinketCatalyst.WndTrinket(cata));
 		}
@@ -580,9 +580,9 @@ public class AlchemyScene extends PixelScene {
 					for (int i = 0; i < inputs.length; i++) {
 						if (inputs[i].item() == null) {
 							if (item instanceof LiquidMetal || item instanceof MissileWeapon){
-								inputs[i].item(item.detachAll(Dungeon.hero.belongings.backpack));
+								inputs[i].item(item.detachAll(Dungeon.getHero().belongings.backpack));
 							} else {
-								inputs[i].item(item.detach(Dungeon.hero.belongings.backpack));
+								inputs[i].item(item.detach(Dungeon.getHero().belongings.backpack));
 							}
 							break;
 						}
@@ -726,7 +726,7 @@ public class AlchemyScene extends PixelScene {
 
 		boolean foundItems = true;
 		for (Item i : lastIngredients){
-			Item found = Dungeon.hero.belongings.getSimilar(i);
+			Item found = Dungeon.getHero().belongings.getSimilar(i);
 			if (found == null){ //atm no quantity check as items are always loaded individually
 				//currently found can be true if we need, say, 3x of an item but only have 2x of it
 				foundItems = false;
@@ -758,7 +758,7 @@ public class AlchemyScene extends PixelScene {
 
 		int resultQuantity = result.quantity();
 		if (!result.collect()){
-			Dungeon.level.drop(result, Dungeon.hero.pos);
+			Dungeon.level.drop(result, Dungeon.getHero().pos);
 		}
 
 		Statistics.itemsCrafted++;
@@ -861,7 +861,7 @@ public class AlchemyScene extends PixelScene {
 				if (inputs[i] != null && inputs[i].item() != null) {
 					Item item = inputs[i].item();
 					if (!item.collect()) {
-						Dungeon.level.drop(item, Dungeon.hero.pos);
+						Dungeon.level.drop(item, Dungeon.getHero().pos);
 					}
 					inputs[i].item(null);
 				}
@@ -1000,7 +1000,7 @@ public class AlchemyScene extends PixelScene {
 					Item item = InputButton.this.item;
 					if (item != null) {
 						if (!item.collect()) {
-							Dungeon.level.drop(item, Dungeon.hero.pos);
+							Dungeon.level.drop(item, Dungeon.getHero().pos);
 						}
 						InputButton.this.item(null);
 						updateState();

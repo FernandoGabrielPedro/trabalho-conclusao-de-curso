@@ -97,7 +97,7 @@ public class BeaconOfReturning extends Spell {
 	@Override
 	protected void onThrow(int cell) {
 		if (returnDepth != -1) {
-			if (Dungeon.hero.belongings.getItem(getClass()) == null) {
+			if (Dungeon.getHero().belongings.getItem(getClass()) == null) {
 				Notes.remove(Notes.Landmark.BEACON_LOCATION, returnDepth);
 			}
 			returnDepth = -1;
@@ -226,7 +226,7 @@ public class BeaconOfReturning extends Spell {
 	public String desc() {
 		String desc = super.desc();
 		if (Dungeon.hero != null) {
-			BeaconTracker tracker = Dungeon.hero.buff(BeaconTracker.class);
+			BeaconTracker tracker = Dungeon.getHero().buff(BeaconTracker.class);
 			if (tracker != null){
 				desc += "\n\n" + Messages.get(this, "desc_set", tracker.returnDepth);
 			} else if (returnDepth != -1) {

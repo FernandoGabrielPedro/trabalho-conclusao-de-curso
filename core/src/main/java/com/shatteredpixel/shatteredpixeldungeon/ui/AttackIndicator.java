@@ -114,10 +114,10 @@ public class AttackIndicator extends Tag {
 	private synchronized void checkEnemies() {
 
 		candidates.clear();
-		int v = Dungeon.hero.visibleEnemies();
+		int v = Dungeon.getHero().visibleEnemies();
 		for (int i=0; i < v; i++) {
-			Mob mob = Dungeon.hero.visibleEnemy( i );
-			if ( Dungeon.hero.canAttack( mob) ) {
+			Mob mob = Dungeon.getHero().visibleEnemy( i );
+			if ( Dungeon.getHero().canAttack( mob) ) {
 				candidates.add( mob );
 			}
 		}
@@ -181,8 +181,8 @@ public class AttackIndicator extends Tag {
 	protected void onClick() {
 		super.onClick();
 		if (enabled && Dungeon.isHeroReady()) {
-			if (Dungeon.hero.handle( lastTarget.pos )) {
-				Dungeon.hero.next();
+			if (Dungeon.getHero().handle( lastTarget.pos )) {
+				Dungeon.getHero().next();
 			}
 		}
 	}

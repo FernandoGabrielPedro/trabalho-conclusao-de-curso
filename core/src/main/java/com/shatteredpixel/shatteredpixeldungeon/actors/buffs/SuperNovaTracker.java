@@ -109,7 +109,7 @@ public class SuperNovaTracker extends Buff {
 					//6x when along straight edge
 					//3x when outside straight edge
 					Dungeon.level.destroy(i);
-					if (Actor.findChar(i) == Dungeon.hero){
+					if (Actor.findChar(i) == Dungeon.getHero()){
 						GameScene.flash(0x80FFFFFF);
 					}
 				}

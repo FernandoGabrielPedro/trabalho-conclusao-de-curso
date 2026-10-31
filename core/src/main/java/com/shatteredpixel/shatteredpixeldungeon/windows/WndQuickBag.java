@@ -64,7 +64,7 @@ public class WndQuickBag extends Window {
 
 		ArrayList<Item> items = new ArrayList<>();
 
-		for (Item i : bag == null ? Dungeon.hero.belongings : bag){
+		for (Item i : bag == null ? Dungeon.getHero().belongings : bag){
 			if (i.defaultAction() == null){
 				continue;
 			}
@@ -72,9 +72,9 @@ public class WndQuickBag extends Window {
 				continue;
 			}
 			if (i instanceof Artifact
-					&& !i.isEquipped(Dungeon.hero)
-					&& (!(i instanceof CloakOfShadows) || !Dungeon.hero.hasTalent(Talent.LIGHT_CLOAK))
-					&& (!(i instanceof HolyTome) || !Dungeon.hero.hasTalent(Talent.LIGHT_READING))){
+					&& !i.isEquipped(Dungeon.getHero())
+					&& (!(i instanceof CloakOfShadows) || !Dungeon.getHero().hasTalent(Talent.LIGHT_CLOAK))
+					&& (!(i instanceof HolyTome) || !Dungeon.getHero().hasTalent(Talent.LIGHT_READING))){
 				continue;
 			}
 			items.add(i);
@@ -98,13 +98,13 @@ public class WndQuickBag extends Window {
 			InventorySlot slot = new InventorySlot(i){
 				@Override
 				protected void onClick() {
-					if (Dungeon.hero == null || !Dungeon.isHeroAlive() || !Dungeon.hero.belongings.contains(item)){
+					if (Dungeon.hero == null || !Dungeon.isHeroAlive() || !Dungeon.getHero().belongings.contains(item)){
 						Game.scene().addToFront(new WndUseItem(WndQuickBag.this, item));
 						return;
 					}
 
 					hide();
-					item.execute(Dungeon.hero);
+					item.execute(Dungeon.getHero());
 					if (item.usesTargeting && bag != null){
 						int idx = Dungeon.quickslot.getSlot(WndQuickBag.bag);
 						if (idx != -1){
@@ -163,9 +163,9 @@ public class WndQuickBag extends Window {
 	public static final Comparator<Item> quickBagComparator = new Comparator<Item>() {
 		@Override
 		public int compare( Item lhs, Item rhs ) {
-			if (lhs.isEquipped(Dungeon.hero) && !rhs.isEquipped(Dungeon.hero)){
+			if (lhs.isEquipped(Dungeon.getHero()) && !rhs.isEquipped(Dungeon.getHero())){
 				return -1;
-			} else if (!lhs.isEquipped(Dungeon.hero) && rhs.isEquipped(Dungeon.hero)){
+			} else if (!lhs.isEquipped(Dungeon.getHero()) && rhs.isEquipped(Dungeon.getHero())){
 				return 1;
 			} else {
 				return Generator.Category.order(lhs) - Generator.Category.order(rhs);

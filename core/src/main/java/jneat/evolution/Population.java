@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import fernandog.tcc.NEATNodeGene;
+import fernandog.tcc.PixelDungeonNEAT;
 import jneat.config.NEATConfig;
 import jneat.core.ConnectionGene;
 import jneat.core.Genome;
@@ -16,6 +17,9 @@ import jneat.core.NodeType;
 import lombok.Getter;
 import lombok.ToString;
 
+import java.io.BufferedOutputStream;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -39,6 +43,9 @@ public class Population {
     @Getter
     public int generation = 0;
     private final Random random = new Random();
+
+    public static ObjectMapper mapper = new ObjectMapper();
+    public static ObjectWriter writer = mapper.writerWithDefaultPrettyPrinter();
 
     public Population(NEATConfig config, FitnessEvaluator evaluator) {
         this.config = config;
@@ -203,6 +210,39 @@ public class Population {
 
             return popJson;
         } catch (JsonProcessingException e) {
+            // In a real application, you might use a proper logger here
+            e.printStackTrace();
+            // Re-throw as a runtime exception to avoid forcing callers to handle it
+            throw new RuntimeException("Error serializing Genome to JSON", e);
+        }
+    }
+
+    public void toJsonFile() {
+        try {
+
+            for(Genome g : this.genomes) {
+                for(Map.Entry<Integer, NodeGene> entry : g.getNodes().entrySet()) {
+                    g.nodesNEAT.put(entry.getKey(), NEATNodeGene.recordToClass(entry.getValue()));
+                }
+            }
+
+            // Use a "pretty printer" to make the JSON human-readable
+//            String popJson = writer.writeValueAsString(this);
+
+            try (OutputStream out = new BufferedOutputStream(new FileOutputStream(PixelDungeonNEAT.arquivoTreinamentoBackup))) {
+                writer.writeValue(out, this);
+            } catch (Exception e) {
+                // In a real application, you might use a proper logger here
+                e.printStackTrace();
+                // Re-throw as a runtime exception to avoid forcing callers to handle it
+                throw new RuntimeException("Error serializing Genome to JSON", e);
+            }
+
+//            JsonNode jsonNode = mapper.readTree(popJson);
+//            String updatedPopJson = writer.writeValueAsString(jsonNode);
+
+//            return popJson;
+        } catch (Exception e) {
             // In a real application, you might use a proper logger here
             e.printStackTrace();
             // Re-throw as a runtime exception to avoid forcing callers to handle it

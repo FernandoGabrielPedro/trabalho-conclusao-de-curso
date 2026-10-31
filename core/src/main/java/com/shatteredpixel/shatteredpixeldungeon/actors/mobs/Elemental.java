@@ -327,8 +327,8 @@ public abstract class Elemental extends Mob {
 					}
 
 					GLog.n(Messages.get(this, "charging"));
-					spend(GameMath.gate(attackDelay(), (int)Math.ceil(Dungeon.hero.cooldown()), 3*attackDelay()));
-					Dungeon.hero.interrupt();
+					spend(GameMath.gate(attackDelay(), (int)Math.ceil(Dungeon.getHero().cooldown()), 3*attackDelay()));
+					Dungeon.getHero().interrupt();
 					return true;
 				} else {
 					rangedCooldown = 1;
@@ -368,7 +368,7 @@ public abstract class Elemental extends Mob {
 						Char target = Actor.findChar(targetingPos + i);
 						if (target != null && target != this) {
 							Buff.affect(target, Burning.class).reignite(target);
-							if (target == Dungeon.hero){
+							if (target == Dungeon.getHero()){
 								Statistics.questScores[1] -= 200;
 							}
 						}
@@ -525,7 +525,7 @@ public abstract class Elemental extends Mob {
 			
 			for (Char ch : affected) {
 				ch.damage( Math.round( damage * 0.4f ), new Shocking() );
-				if (ch == Dungeon.hero && !ch.isAlive()){
+				if (ch == Dungeon.getHero() && !ch.isAlive()){
 					Dungeon.fail(this);
 					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 				}
@@ -545,7 +545,7 @@ public abstract class Elemental extends Mob {
 		@Override
 		protected void rangedProc( Char enemy ) {
 			Buff.affect( enemy, Blindness.class, Blindness.DURATION/2f );
-			if (enemy == Dungeon.hero) {
+			if (enemy == Dungeon.getHero()) {
 				GameScene.flash(0x80FFFFFF);
 			}
 		}

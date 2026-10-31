@@ -82,7 +82,7 @@ public class VaultFlameTraps extends Blob {
 
 					//similar to fire.burn(), but Tengu is immune, and hero loses score
 					Char ch = Actor.findChar( cell );
-					if (ch == Dungeon.hero){
+					if (ch == Dungeon.getHero()){
 						Sample.INSTANCE.play(Assets.Sounds.BURNING);
 						SFXLastPlayed = ShatteredPixelDungeon.realTime;
 						ch.sprite.showStatus(CharSprite.NEGATIVE, "!!!");

@@ -296,11 +296,11 @@ abstract public class ClassArmor extends Armor {
 	public String desc() {
 		String desc = super.desc();
 
-		if (Dungeon.hero != null && Dungeon.hero.belongings.contains(this)) {
-			ArmorAbility ability = Dungeon.hero.armorAbility;
+		if (Dungeon.hero != null && Dungeon.getHero().belongings.contains(this)) {
+			ArmorAbility ability = Dungeon.getHero().armorAbility;
 			if (ability != null) {
 				desc += "\n\n" + ability.shortDesc();
-				float chargeUse = ability.chargeUse(Dungeon.hero);
+				float chargeUse = ability.chargeUse(Dungeon.getHero());
 				//trinity has variable charge cost
 				if (!(ability instanceof Trinity)) {
 					desc += " " + Messages.get(this, "charge_use", Messages.decimalFormat("#.##", chargeUse));

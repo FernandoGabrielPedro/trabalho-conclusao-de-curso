@@ -179,7 +179,7 @@ public class CityLevel extends RegularLevel {
 								EscapeCrystal crystal = hero.belongings.getItem(EscapeCrystal.class);
 								if (crystal == null) {
 									crystal = new EscapeCrystal();
-									crystal.storeHeroBelongings(Dungeon.hero);
+									crystal.storeHeroBelongings(Dungeon.getHero());
 									crystal.collect();
 								}
 								hero.belongings.armor = new ClothArmor();

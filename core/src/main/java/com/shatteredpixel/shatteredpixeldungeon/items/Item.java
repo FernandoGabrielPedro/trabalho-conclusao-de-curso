@@ -138,7 +138,7 @@ public class Item implements Bundlable {
 			hero.spendAndNext( pickupDelay() );
 			//TCC - Faz a poção de vida ir pro quickslot
 			if (this.getClass() == PotionOfHealing.class) {
-				QuickSlotButton.set(1, Dungeon.hero.belongings.getItem(PotionOfHealing.class));
+				QuickSlotButton.set(1, Dungeon.getHero().belongings.getItem(PotionOfHealing.class));
 			}
 			return true;
 			
@@ -246,7 +246,7 @@ public class Item implements Bundlable {
 					item.updateQuickslot();
 					if (Dungeon.hero != null && Dungeon.isHeroAlive()) {
 						Badges.validateItemLevelAquired( this );
-						Talent.onItemCollected(Dungeon.hero, item);
+						Talent.onItemCollected(Dungeon.getHero(), item);
 						if (isIdentified()) {
 							Catalog.setSeen(getClass());
 							Statistics.itemTypesDiscovered.add(getClass());
@@ -262,7 +262,7 @@ public class Item implements Bundlable {
 								{ actPriority = VFX_PRIO; }
 								@Override
 								protected boolean act() {
-									Dungeon.level.drop(d, Dungeon.hero.pos).sprite.drop();
+									Dungeon.level.drop(d, Dungeon.getHero().pos).sprite.drop();
 									Actor.remove(this);
 									return true;
 								}
@@ -276,7 +276,7 @@ public class Item implements Bundlable {
 
 		if (Dungeon.hero != null && Dungeon.isHeroAlive()) {
 			Badges.validateItemLevelAquired( this );
-			Talent.onItemCollected( Dungeon.hero, this );
+			Talent.onItemCollected( Dungeon.getHero(), this );
 			if (isIdentified()){
 				Catalog.setSeen(getClass());
 				Statistics.itemTypesDiscovered.add(getClass());
@@ -292,7 +292,7 @@ public class Item implements Bundlable {
 	}
 	
 	public final boolean collect() {
-		return collect( Dungeon.hero.belongings.backpack );
+		return collect( Dungeon.getHero().belongings.backpack );
 	}
 	
 	//returns a new item if the split was sucessful and there are now 2 items, otherwise null
@@ -396,8 +396,8 @@ public class Item implements Bundlable {
 	//note that not all item properties should care about buffs/debuffs! (e.g. str requirement)
 	public int buffedLvl(){
 		//only the hero can be affected by Degradation
-		if (Dungeon.hero != null && Dungeon.hero.buff( Degrade.class ) != null
-			&& (isEquipped( Dungeon.hero ) || Dungeon.hero.belongings.contains( this ))) {
+		if (Dungeon.hero != null && Dungeon.getHero().buff( Degrade.class ) != null
+			&& (isEquipped( Dungeon.getHero() ) || Dungeon.getHero().belongings.contains( this ))) {
 			return Degrade.reduceLevel(level());
 		} else {
 			return level();

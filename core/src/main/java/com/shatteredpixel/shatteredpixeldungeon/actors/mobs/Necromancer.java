@@ -229,7 +229,7 @@ public class Necromancer extends Mob {
 				Char blocker = Actor.findChar(summoningPos);
 				if (blocker != null && blocker.alignment != alignment){
 					blocker.damage( Random.NormalIntRange(2, 10), new SummoningBlockDamage() );
-					if (blocker == Dungeon.hero && !blocker.isAlive()){
+					if (blocker == Dungeon.getHero() && !blocker.isAlive()){
 						Badges.validateDeathFromEnemyMagic();
 						Dungeon.fail(this);
 						GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
@@ -319,7 +319,7 @@ public class Necromancer extends Mob {
 					sprite.zap( summoningPos );
 
 					if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[summoningPos]){
-						Dungeon.hero.interrupt();
+						Dungeon.getHero().interrupt();
 					}
 					
 					spend( firstSummon ? TICK : 2*TICK );
@@ -371,7 +371,7 @@ public class Necromancer extends Mob {
 								summoningPos = telePos;
 								sprite.zap(telePos);
 								if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[summoningPos]) {
-									Dungeon.hero.interrupt();
+									Dungeon.getHero().interrupt();
 								}
 								spend(TICK); //2 ticks total, it can't be the first summon
 							}

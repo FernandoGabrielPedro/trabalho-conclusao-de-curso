@@ -118,7 +118,7 @@ public class QuickRecipe extends Component {
 
 			int quantity = 0;
 			if (Dungeon.hero != null) {
-				ArrayList<Item> similar = Dungeon.hero.belongings.getAllSimilar(in);
+				ArrayList<Item> similar = Dungeon.getHero().belongings.getAllSimilar(in);
 				for (Item sim : similar) {
 					//if we are looking for a specific item, it must be IDed
 					if (sim.getClass() != in.getClass() || sim.isIdentified())
@@ -253,7 +253,7 @@ public class QuickRecipe extends Component {
 				}
 			}
 			
-			((AlchemyScene)ShatteredPixelDungeon.scene()).populate(ingredients, Dungeon.hero.belongings);
+			((AlchemyScene)ShatteredPixelDungeon.scene()).populate(ingredients, Dungeon.getHero().belongings);
 		}
 		
 		public void hardlightText(int color ){

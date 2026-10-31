@@ -49,8 +49,8 @@ public class LootIndicator extends Tag {
 		slot = new ItemSlot() {
 			protected void onClick() {
 				LootIndicator.this.onClick();
-				if (Dungeon.isHeroReady() && Dungeon.hero.handle(Dungeon.hero.pos)){
-					Dungeon.hero.next();
+				if (Dungeon.isHeroReady() && Dungeon.getHero().handle(Dungeon.getHero().pos)){
+					Dungeon.getHero().next();
 				}
 
 			}
@@ -87,7 +87,7 @@ public class LootIndicator extends Tag {
 	public void update() {
 		
 		if (Dungeon.isHeroReady()) {
-			Heap heap = Dungeon.level.heaps.get( Dungeon.hero.pos );
+			Heap heap = Dungeon.level.heaps.get( Dungeon.getHero().pos );
 			if (heap != null) {
 				
 				Item item =

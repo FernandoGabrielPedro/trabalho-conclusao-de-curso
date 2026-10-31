@@ -46,7 +46,7 @@ public class VaultMob extends Mob {
 	public void move(int step, boolean travelling) {
 		previousPos = pos;
 		super.move(step, travelling);
-		if (travelling && !sprite.visible && Dungeon.level.distance(pos, Dungeon.hero.pos) <= 6){
+		if (travelling && !sprite.visible && Dungeon.level.distance(pos, Dungeon.getHero().pos) <= 6){
 			if (state == HUNTING){
 				WandOfBlastWave.BlastWave.blast(pos, 1f, 0xFF0000);
 			} else if (state == INVESTIGATING){
@@ -157,7 +157,7 @@ public class VaultMob extends Mob {
 			spend(TICK);
 			//hero must know if they are detected
 			if (!Dungeon.level.heroFOV[pos]){
-				Buff.affect(Dungeon.hero, TalismanOfForesight.CharAwareness.class, 1f).charID = id();
+				Buff.affect(Dungeon.getHero(), TalismanOfForesight.CharAwareness.class, 1f).charID = id();
 			}
 			return true;
 		}
@@ -204,7 +204,7 @@ public class VaultMob extends Mob {
 				sprite.showInvestigate();
 				//hero must know if they are detected
 				if (!Dungeon.level.heroFOV[pos]){
-					Buff.affect(Dungeon.hero, TalismanOfForesight.CharAwareness.class, 1f).charID = id();
+					Buff.affect(Dungeon.getHero(), TalismanOfForesight.CharAwareness.class, 1f).charID = id();
 				}
 			}
 		}

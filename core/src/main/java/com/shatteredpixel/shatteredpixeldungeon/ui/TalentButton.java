@@ -115,8 +115,8 @@ public class TalentButton extends Button {
 		if (mode == Mode.UPGRADE
 				&& Dungeon.hero != null
 				&& Dungeon.isHeroAlive()
-				&& Dungeon.hero.talentPointsAvailable(tier) > 0
-				&& Dungeon.hero.pointsInTalent(talent) < talent.maxPoints()){
+				&& Dungeon.getHero().talentPointsAvailable(tier) > 0
+				&& Dungeon.getHero().pointsInTalent(talent) < talent.maxPoints()){
 			toAdd = new WndInfoTalent(talent, pointsInTalent, new WndInfoTalent.TalentButtonCallback() {
 
 				@Override
@@ -168,27 +168,27 @@ public class TalentButton extends Button {
 				public void call() {
 					Talent replacing = ScrollOfMetamorphosis.WndMetamorphReplace.INSTANCE.replacing;
 
-					for (LinkedHashMap<Talent, Integer> tier : Dungeon.hero.talents){
+					for (LinkedHashMap<Talent, Integer> tier : Dungeon.getHero().talents){
 						if (tier.containsKey(replacing)){
 							LinkedHashMap<Talent, Integer> newTier = new LinkedHashMap<>();
 							for (Talent t : tier.keySet()){
 								if (t == replacing){
 									newTier.put(talent, tier.get(replacing));
 
-									if (!Dungeon.hero.metamorphedTalents.containsValue(replacing)){
-										Dungeon.hero.metamorphedTalents.put(replacing, talent);
+									if (!Dungeon.getHero().metamorphedTalents.containsValue(replacing)){
+										Dungeon.getHero().metamorphedTalents.put(replacing, talent);
 
 									//if what we're replacing is already a value, we need to simplify the data structure
 									} else {
 										//a->b->a, we can just remove the entry entirely
-										if (Dungeon.hero.metamorphedTalents.get(talent) == replacing){
-											Dungeon.hero.metamorphedTalents.remove(talent);
+										if (Dungeon.getHero().metamorphedTalents.get(talent) == replacing){
+											Dungeon.getHero().metamorphedTalents.remove(talent);
 
 										//a->b->c, we need to simplify to a->c
 										} else {
-											for (Talent t2 : Dungeon.hero.metamorphedTalents.keySet()){
-												if (Dungeon.hero.metamorphedTalents.get(t2) == replacing){
-													Dungeon.hero.metamorphedTalents.put(t2, talent);
+											for (Talent t2 : Dungeon.getHero().metamorphedTalents.keySet()){
+												if (Dungeon.getHero().metamorphedTalents.get(t2) == replacing){
+													Dungeon.getHero().metamorphedTalents.put(t2, talent);
 												}
 											}
 										}
@@ -198,7 +198,7 @@ public class TalentButton extends Button {
 									newTier.put(t, tier.get(t));
 								}
 							}
-							Dungeon.hero.talents.set(ScrollOfMetamorphosis.WndMetamorphReplace.INSTANCE.tier-1, newTier);
+							Dungeon.getHero().talents.set(ScrollOfMetamorphosis.WndMetamorphReplace.INSTANCE.tier-1, newTier);
 							break;
 						}
 					}
@@ -247,8 +247,8 @@ public class TalentButton extends Button {
 	}
 
 	public void upgradeTalent(){
-		if (Dungeon.hero.talentPointsAvailable(tier) > 0 && parent != null) {
-			Dungeon.hero.upgradeTalent(talent);
+		if (Dungeon.getHero().talentPointsAvailable(tier) > 0 && parent != null) {
+			Dungeon.getHero().upgradeTalent(talent);
 			float oldWidth = fill.width();
 			pointsInTalent++;
 			layout();

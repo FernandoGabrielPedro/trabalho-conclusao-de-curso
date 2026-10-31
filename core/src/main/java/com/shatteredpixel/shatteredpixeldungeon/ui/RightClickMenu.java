@@ -55,7 +55,7 @@ public class RightClickMenu extends Component {
 	private Item item;
 
 	public RightClickMenu(Item item){
-		ArrayList<String> actions = item.actions(Dungeon.hero);
+		ArrayList<String> actions = item.actions(Dungeon.getHero());
 		if (actions.remove(item.defaultAction())) {
 			actions.add(0, item.defaultAction());
 		}
@@ -99,7 +99,7 @@ public class RightClickMenu extends Component {
 		blocker.target = bg;
 		add(blocker);
 
-		if (item != null && Dungeon.hero.belongings.contains(item)){
+		if (item != null && Dungeon.getHero().belongings.contains(item)){
 			topRightButton = new ItemJournalButton(item, null){
 				@Override
 				protected void onClick() {
@@ -121,7 +121,7 @@ public class RightClickMenu extends Component {
 				protected void onClick() {
 					super.onClick();
 					if (item != null){
-						item.execute(Dungeon.hero, options[finalI]);
+						item.execute(Dungeon.getHero(), options[finalI]);
 
 						if (options[finalI].equals(item.defaultAction()) && item.usesTargeting){
 							InventoryPane.useTargeting();
@@ -136,7 +136,7 @@ public class RightClickMenu extends Component {
 				if (options[i].equals(item.defaultAction())) {
 					buttons[i].textColor(Window.TITLE_COLOR);
 				}
-				buttons[i].text(item.actionName(options[i], Dungeon.hero));
+				buttons[i].text(item.actionName(options[i], Dungeon.getHero()));
 			}
 			add(buttons[i]);
 		}

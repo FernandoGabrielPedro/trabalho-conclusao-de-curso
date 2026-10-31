@@ -164,7 +164,7 @@ public class WndRanking extends WndTabbed {
 			
 			String heroClass = record.heroClass.name();
 			if (Dungeon.hero != null){
-				heroClass = Dungeon.hero.className();
+				heroClass = Dungeon.getHero().className();
 			}
 			
 			IconTitle title = new IconTitle();
@@ -224,13 +224,13 @@ public class WndRanking extends WndTabbed {
 
 				pos += GAP;
 
-				int strBonus = Dungeon.hero.STR() - Dungeon.hero.STR;
+				int strBonus = Dungeon.getHero().STR() - Dungeon.getHero().STR;
 				if (strBonus > 0)
-					pos = statSlot(this, Messages.get(this, "str"), Dungeon.hero.STR + " + " + strBonus, pos);
+					pos = statSlot(this, Messages.get(this, "str"), Dungeon.getHero().STR + " + " + strBonus, pos);
 				else if (strBonus < 0)
-					pos = statSlot(this, Messages.get(this, "str"), Dungeon.hero.STR + " - " + -strBonus, pos);
+					pos = statSlot(this, Messages.get(this, "str"), Dungeon.getHero().STR + " - " + -strBonus, pos);
 				else
-					pos = statSlot(this, Messages.get(this, "str"), Integer.toString(Dungeon.hero.STR), pos);
+					pos = statSlot(this, Messages.get(this, "str"), Integer.toString(Dungeon.getHero().STR), pos);
 				pos = statSlot(this, Messages.get(this, "duration"), num.format((int) Statistics.duration), pos);
 				if (Statistics.highestAscent == 0) {
 					pos = statSlot(this, Messages.get(this, "depth"), num.format(Statistics.deepestFloor), pos);
@@ -329,11 +329,11 @@ public class WndRanking extends WndTabbed {
 			camera = WndRanking.this.camera;
 
 			int tiers = 1;
-			if (Dungeon.hero.lvl >= 6) tiers++;
-			if (Dungeon.hero.lvl >= 12 && Dungeon.hero.subClass != HeroSubClass.NONE) tiers++;
-			if (Dungeon.hero.lvl >= 20 && Dungeon.hero.armorAbility != null) tiers++;
-			while (Dungeon.hero.talents.size() > tiers){
-				Dungeon.hero.talents.remove(Dungeon.hero.talents.size()-1);
+			if (Dungeon.getHero().lvl >= 6) tiers++;
+			if (Dungeon.getHero().lvl >= 12 && Dungeon.getHero().subClass != HeroSubClass.NONE) tiers++;
+			if (Dungeon.getHero().lvl >= 20 && Dungeon.getHero().armorAbility != null) tiers++;
+			while (Dungeon.getHero().talents.size() > tiers){
+				Dungeon.getHero().talents.remove(Dungeon.getHero().talents.size()-1);
 			}
 
 			TalentsPane p = new TalentsPane(TalentButton.Mode.INFO);
@@ -353,7 +353,7 @@ public class WndRanking extends WndTabbed {
 		public ItemsTab() {
 			super();
 			
-			Belongings stuff = Dungeon.hero.belongings;
+			Belongings stuff = Dungeon.getHero().belongings;
 			if (stuff.weapon != null) {
 				addItem( stuff.weapon );
 			}

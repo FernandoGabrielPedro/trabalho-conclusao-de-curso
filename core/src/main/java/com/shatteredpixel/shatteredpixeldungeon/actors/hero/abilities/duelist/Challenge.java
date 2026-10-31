@@ -150,15 +150,15 @@ public class Challenge extends ArmorAbility {
 		}
 
 		if (blinkpos != hero.pos){
-			Dungeon.hero.pos = blinkpos;
-			Dungeon.level.occupyCell(Dungeon.hero);
+			Dungeon.getHero().pos = blinkpos;
+			Dungeon.level.occupyCell(Dungeon.getHero());
 			//prevents the hero from being interrupted by seeing new enemies
 			Dungeon.observe();
 			GameScene.updateFog();
-			Dungeon.hero.checkVisibleMobs();
+			Dungeon.getHero().checkVisibleMobs();
 
-			Dungeon.hero.sprite.place( Dungeon.hero.pos );
-			CellEmitter.get( Dungeon.hero.pos ).burst( Speck.factory( Speck.WOOL ), 6 );
+			Dungeon.getHero().sprite.place( Dungeon.getHero().pos );
+			CellEmitter.get( Dungeon.getHero().pos ).burst( Speck.factory( Speck.WOOL ), 6 );
 			Sample.INSTANCE.play( Assets.Sounds.PUFF );
 		}
 
@@ -253,12 +253,12 @@ public class Challenge extends ArmorAbility {
 		@Override
 		public void detach() {
 			super.detach();
-			if (target != Dungeon.hero){
-				if (!target.isAlive() || target.alignment == Dungeon.hero.alignment){
+			if (target != Dungeon.getHero()){
+				if (!target.isAlive() || target.alignment == Dungeon.getHero().alignment){
 					Sample.INSTANCE.play(Assets.Sounds.BOSS);
 
-					if (Dungeon.hero.hasTalent(Talent.INVIGORATING_VICTORY)){
-						DuelParticipant heroBuff = Dungeon.hero.buff(DuelParticipant.class);
+					if (Dungeon.getHero().hasTalent(Talent.INVIGORATING_VICTORY)){
+						DuelParticipant heroBuff = Dungeon.getHero().buff(DuelParticipant.class);
 
 						int hpToHeal = 0;
 						if (heroBuff != null){
@@ -266,13 +266,13 @@ public class Challenge extends ArmorAbility {
 						}
 
 						//heals for 30%/50%/65%/75% of taken damage plus 5/10/15/20 bonus, based on talent points
-						hpToHeal = (int)Math.round(hpToHeal * (1f - Math.pow(0.707f, Dungeon.hero.pointsInTalent(Talent.INVIGORATING_VICTORY))));
-						hpToHeal += 5*Dungeon.hero.pointsInTalent(Talent.INVIGORATING_VICTORY);
-						hpToHeal = Math.min(hpToHeal, Dungeon.hero.HT - Dungeon.hero.HP);
+						hpToHeal = (int)Math.round(hpToHeal * (1f - Math.pow(0.707f, Dungeon.getHero().pointsInTalent(Talent.INVIGORATING_VICTORY))));
+						hpToHeal += 5*Dungeon.getHero().pointsInTalent(Talent.INVIGORATING_VICTORY);
+						hpToHeal = Math.min(hpToHeal, Dungeon.getHero().HT - Dungeon.getHero().HP);
 						if (hpToHeal > 0){
-							Dungeon.hero.HP += hpToHeal;
-							Dungeon.hero.sprite.emitter().start( Speck.factory( Speck.HEALING ), 0.33f, 6 );
-							Dungeon.hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(hpToHeal), FloatingText.HEALING );
+							Dungeon.getHero().HP += hpToHeal;
+							Dungeon.getHero().sprite.emitter().start( Speck.factory( Speck.HEALING ), 0.33f, 6 );
+							Dungeon.getHero().sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(hpToHeal), FloatingText.HEALING );
 						}
 					}
 				}
@@ -281,7 +281,7 @@ public class Challenge extends ArmorAbility {
 				if (Dungeon.isHeroAlive()) {
 					GameScene.flash(0x80FFFFFF);
 
-					if (Dungeon.hero.hasTalent(Talent.ELIMINATION_MATCH)){
+					if (Dungeon.getHero().hasTalent(Talent.ELIMINATION_MATCH)){
 						Buff.affect(target, EliminationMatchTracker.class, 3);
 					}
 				}

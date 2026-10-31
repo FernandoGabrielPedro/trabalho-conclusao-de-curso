@@ -76,13 +76,13 @@ public class InventorySlot extends ItemSlot {
 
 		if (item != null) {
 
-			boolean equipped = item.isEquipped(Dungeon.hero) ||
-					item == Dungeon.hero.belongings.weapon ||
-					item == Dungeon.hero.belongings.armor ||
-					item == Dungeon.hero.belongings.artifact ||
-					item == Dungeon.hero.belongings.misc ||
-					item == Dungeon.hero.belongings.ring ||
-					item == Dungeon.hero.belongings.secondWep;
+			boolean equipped = item.isEquipped(Dungeon.getHero()) ||
+					item == Dungeon.getHero().belongings.weapon ||
+					item == Dungeon.getHero().belongings.armor ||
+					item == Dungeon.getHero().belongings.artifact ||
+					item == Dungeon.getHero().belongings.misc ||
+					item == Dungeon.getHero().belongings.ring ||
+					item == Dungeon.getHero().belongings.secondWep;
 
 			bg.texture( TextureCache.createSolid( equipped ? EQUIPPED : NORMAL ) );
 			bg.resetColor();
@@ -102,7 +102,7 @@ public class InventorySlot extends ItemSlot {
 
 			if (item.name() == null) {
 				enable( false );
-			} else if (Dungeon.hero.belongings.lostInventory()
+			} else if (Dungeon.getHero().belongings.lostInventory()
 					&& !item.keptThroughLostInventory()){
 				enable(false);
 			}

@@ -83,7 +83,7 @@ public class WndUpgrade extends Window {
 		add(title);
 
 		int quantity = upgrader.quantity();
-		Item moreUpgradeItem = Dungeon.hero.belongings.getItem(upgrader.getClass());
+		Item moreUpgradeItem = Dungeon.getHero().belongings.getItem(upgrader.getClass());
 
 		if (moreUpgradeItem != null && moreUpgradeItem != upgrader){
 			quantity += moreUpgradeItem.quantity();
@@ -220,7 +220,7 @@ public class WndUpgrade extends Window {
 					bottom);
 		}
 
-		if (Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.DUELIST
+		if (Dungeon.hero != null && Dungeon.getHero().heroClass == HeroClass.DUELIST
 				&& toUpgrade instanceof MeleeWeapon && ((MeleeWeapon) toUpgrade).upgradeAbilityStat(levelFrom) != null){
 			bottom = fillFields(Messages.get(toUpgrade, "upgrade_ability_stat_name"),
 					((MeleeWeapon) toUpgrade).upgradeAbilityStat(levelFrom),
@@ -379,8 +379,8 @@ public class WndUpgrade extends Window {
 					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 6));
 				} else {
 					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 4));
-					if (Dungeon.hero != null && Dungeon.hero.heroClass != HeroClass.WARRIOR && Dungeon.hero.hasTalent(Talent.RUNIC_TRANSFERENCE)){
-						if (levelFrom < 5+Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE)){
+					if (Dungeon.hero != null && Dungeon.getHero().heroClass != HeroClass.WARRIOR && Dungeon.getHero().hasTalent(Talent.RUNIC_TRANSFERENCE)){
+						if (levelFrom < 5+Dungeon.getHero().pointsInTalent(Talent.RUNIC_TRANSFERENCE)){
 							lossChance = 0;
 						}
 					}
@@ -439,7 +439,7 @@ public class WndUpgrade extends Window {
 			protected void onClick() {
 				super.onClick();
 
-				ScrollOfUpgrade.upgrade(Dungeon.hero);
+				ScrollOfUpgrade.upgrade(Dungeon.getHero());
 
 				Item upgraded = toUpgrade;
 				if (upgrader instanceof ScrollOfUpgrade){
@@ -451,8 +451,8 @@ public class WndUpgrade extends Window {
 					upgraded = ((MagicalInfusion) upgrader).upgradeItem(toUpgrade);
 				}
 
-				if (!force) upgrader.detach(Dungeon.hero.belongings.backpack);
-				Item moreUpgradeItem = Dungeon.hero.belongings.getItem(upgrader.getClass());
+				if (!force) upgrader.detach(Dungeon.getHero().belongings.backpack);
+				Item moreUpgradeItem = Dungeon.getHero().belongings.getItem(upgrader.getClass());
 
 				hide();
 

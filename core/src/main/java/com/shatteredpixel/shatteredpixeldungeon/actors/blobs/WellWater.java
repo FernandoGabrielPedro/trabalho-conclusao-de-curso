@@ -53,7 +53,7 @@ public abstract class WellWater extends Blob {
 		
 		Heap heap;
 		
-		if (pos == Dungeon.hero.pos && affectHero( Dungeon.hero )) {
+		if (pos == Dungeon.getHero().pos && affectHero( Dungeon.getHero() )) {
 			
 			clear(pos);
 			return true;

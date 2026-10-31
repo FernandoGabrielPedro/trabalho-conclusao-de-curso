@@ -73,8 +73,8 @@ public class MeleeWeapon extends Weapon {
 
 	@Override
 	public String defaultAction() {
-		if (Dungeon.hero != null && (Dungeon.hero.heroClass == HeroClass.DUELIST
-			|| Dungeon.hero.hasTalent(Talent.SWIFT_EQUIP))){
+		if (Dungeon.hero != null && (Dungeon.getHero().heroClass == HeroClass.DUELIST
+			|| Dungeon.getHero().hasTalent(Talent.SWIFT_EQUIP))){
 			return AC_ABILITY;
 		} else {
 			return super.defaultAction();
@@ -268,10 +268,10 @@ public class MeleeWeapon extends Weapon {
 	private static boolean evaluatingTwinUpgrades = false;
 	@Override
 	public int buffedLvl() {
-		if (!evaluatingTwinUpgrades && Dungeon.hero != null && isEquipped(Dungeon.hero) && Dungeon.hero.hasTalent(Talent.TWIN_UPGRADES)){
+		if (!evaluatingTwinUpgrades && Dungeon.hero != null && isEquipped(Dungeon.getHero()) && Dungeon.getHero().hasTalent(Talent.TWIN_UPGRADES)){
 			KindOfWeapon other = null;
-			if (Dungeon.hero.belongings.weapon() != this) other = Dungeon.hero.belongings.weapon();
-			if (Dungeon.hero.belongings.secondWep() != this) other = Dungeon.hero.belongings.secondWep();
+			if (Dungeon.getHero().belongings.weapon() != this) other = Dungeon.getHero().belongings.weapon();
+			if (Dungeon.getHero().belongings.secondWep() != this) other = Dungeon.getHero().belongings.secondWep();
 
 			if (other instanceof MeleeWeapon) {
 				evaluatingTwinUpgrades = true;
@@ -279,7 +279,7 @@ public class MeleeWeapon extends Weapon {
 				evaluatingTwinUpgrades = false;
 
 				//weaker weapon needs to be 2/1/0 tiers lower, based on talent level
-				if ((tier + (3 - Dungeon.hero.pointsInTalent(Talent.TWIN_UPGRADES))) <= ((MeleeWeapon) other).tier
+				if ((tier + (3 - Dungeon.getHero().pointsInTalent(Talent.TWIN_UPGRADES))) <= ((MeleeWeapon) other).tier
 						&& otherLevel > super.buffedLvl()) {
 					return otherLevel;
 				}
@@ -310,15 +310,15 @@ public class MeleeWeapon extends Weapon {
 		if (levelKnown) {
 			info += "\n\n" + Messages.get(MeleeWeapon.class, "stats_known", tier, augment.damageFactor(min()), augment.damageFactor(max()), STRReq());
 			if (Dungeon.hero != null) {
-				if (STRReq() > Dungeon.hero.STR()) {
+				if (STRReq() > Dungeon.getHero().STR()) {
 					info += " " + Messages.get(Weapon.class, "too_heavy");
-				} else if (Dungeon.hero.STR() > STRReq()) {
-					info += " " + Messages.get(Weapon.class, "excess_str", Dungeon.hero.STR() - STRReq());
+				} else if (Dungeon.getHero().STR() > STRReq()) {
+					info += " " + Messages.get(Weapon.class, "excess_str", Dungeon.getHero().STR() - STRReq());
 				}
 			}
 		} else {
 			info += "\n\n" + Messages.get(MeleeWeapon.class, "stats_unknown", tier, min(0), max(0), STRReq(0));
-			if (Dungeon.hero != null && STRReq(0) > Dungeon.hero.STR()) {
+			if (Dungeon.hero != null && STRReq(0) > Dungeon.getHero().STR()) {
 				info += " " + Messages.get(MeleeWeapon.class, "probably_too_heavy");
 			}
 		}
@@ -336,8 +336,8 @@ public class MeleeWeapon extends Weapon {
 			case NONE:
 		}
 
-		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
-				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
+		if (isEquipped(Dungeon.getHero()) && !hasCurseEnchant() && Dungeon.getHero().buff(HolyWeapon.HolyWepBuff.class) != null
+				&& (Dungeon.getHero().subClass != HeroSubClass.PALADIN || enchantment == null)){
 			info += "\n\n" + Messages.capitalize(Messages.get(Weapon.class, "enchanted", Messages.get(HolyWeapon.class, "ench_name", Messages.get(Enchantment.class, "enchant"))));
 			info += " " + Messages.get(HolyWeapon.class, "ench_desc");
 		} else if (enchantment != null && (cursedKnown || !enchantment.curse())){
@@ -348,7 +348,7 @@ public class MeleeWeapon extends Weapon {
 			info += "\n\n" + Messages.get(Weapon.class, "hardened_no_enchant");
 		}
 
-		if (cursed && isEquipped( Dungeon.hero )) {
+		if (cursed && isEquipped( Dungeon.getHero() )) {
 			info += "\n\n" + Messages.get(Weapon.class, "cursed_worn");
 		} else if (cursedKnown && cursed) {
 			info += "\n\n" + Messages.get(Weapon.class, "cursed");
@@ -361,7 +361,7 @@ public class MeleeWeapon extends Weapon {
 		}
 
 		//the mage's staff has no ability as it can only be gained by the mage
-		if (Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.DUELIST && !(this instanceof MagesStaff)){
+		if (Dungeon.hero != null && Dungeon.getHero().heroClass == HeroClass.DUELIST && !(this instanceof MagesStaff)){
 			info += "\n\n" + abilityInfo();
 		}
 		
@@ -382,9 +382,9 @@ public class MeleeWeapon extends Weapon {
 
 	@Override
 	public String status() {
-		if (isEquipped(Dungeon.hero)
-				&& Dungeon.hero.buff(Charger.class) != null) {
-			Charger buff = Dungeon.hero.buff(Charger.class);
+		if (isEquipped(Dungeon.getHero())
+				&& Dungeon.getHero().buff(Charger.class) != null) {
+			Charger buff = Dungeon.getHero().buff(Charger.class);
 			return buff.charges + "/" + buff.chargeCap();
 		} else {
 			return super.status();
@@ -427,12 +427,12 @@ public class MeleeWeapon extends Weapon {
 					float chargeToGain = 1/(60f-1.5f*(chargeCap()-charges));
 
 					//40 to 30 turns per charge for champion
-					if (Dungeon.hero.subClass == HeroSubClass.CHAMPION){
+					if (Dungeon.getHero().subClass == HeroSubClass.CHAMPION){
 						chargeToGain *= 1.5f;
 					}
 
 					//50% slower charge gain with brawler's stance enabled, even if buff is inactive
-					if (Dungeon.hero.buff(RingOfForce.BrawlersStance.class) != null){
+					if (Dungeon.getHero().buff(RingOfForce.BrawlersStance.class) != null){
 						chargeToGain *= 0.50f;
 					}
 
@@ -454,7 +454,7 @@ public class MeleeWeapon extends Weapon {
 				partialCharge = 0;
 			}
 
-			if (ActionIndicator.action != this && Dungeon.hero.subClass == HeroSubClass.CHAMPION) {
+			if (ActionIndicator.action != this && Dungeon.getHero().subClass == HeroSubClass.CHAMPION) {
 				ActionIndicator.setAction(this);
 			}
 
@@ -464,7 +464,7 @@ public class MeleeWeapon extends Weapon {
 
 		@Override
 		public void fx(boolean on) {
-			if (on && Dungeon.hero.subClass == HeroSubClass.CHAMPION) {
+			if (on && Dungeon.getHero().subClass == HeroSubClass.CHAMPION) {
 				ActionIndicator.setAction(this);
 			}
 		}
@@ -477,10 +477,10 @@ public class MeleeWeapon extends Weapon {
 
 		public int chargeCap(){
 			//caps at level 19 with 8 or 10 charges
-			if (Dungeon.hero.subClass == HeroSubClass.CHAMPION){
-				return Math.min(10, 4 + (Dungeon.hero.lvl - 1) / 3);
+			if (Dungeon.getHero().subClass == HeroSubClass.CHAMPION){
+				return Math.min(10, 4 + (Dungeon.getHero().lvl - 1) / 3);
 			} else {
-				return Math.min(8, 2 + (Dungeon.hero.lvl - 1) / 3);
+				return Math.min(8, 2 + (Dungeon.getHero().lvl - 1) / 3);
 			}
 		}
 
@@ -529,10 +529,10 @@ public class MeleeWeapon extends Weapon {
 		@Override
 		public Visual primaryVisual() {
 			Image ico;
-			if (Dungeon.hero.belongings.weapon == null){
+			if (Dungeon.getHero().belongings.weapon == null){
 				ico = new HeroIcon(this);
  			} else {
-				ico = new ItemSprite(Dungeon.hero.belongings.weapon);
+				ico = new ItemSprite(Dungeon.getHero().belongings.weapon);
 			}
 			ico.width += 4; //shift slightly to the left to separate from smaller icon
 			return ico;
@@ -541,10 +541,10 @@ public class MeleeWeapon extends Weapon {
 		@Override
 		public Visual secondaryVisual() {
 			Image ico;
-			if (Dungeon.hero.belongings.secondWep == null){
+			if (Dungeon.getHero().belongings.secondWep == null){
 				ico = new HeroIcon(this);
 			} else {
-				ico = new ItemSprite(Dungeon.hero.belongings.secondWep);
+				ico = new ItemSprite(Dungeon.getHero().belongings.secondWep);
 			}
 			ico.scale.set(PixelScene.align(0.51f));
 			ico.brightness(0.6f);
@@ -558,20 +558,20 @@ public class MeleeWeapon extends Weapon {
 
 		@Override
 		public void doAction() {
-			if (Dungeon.hero.subClass != HeroSubClass.CHAMPION){
+			if (Dungeon.getHero().subClass != HeroSubClass.CHAMPION){
 				return;
 			}
 
-			if (Dungeon.hero.belongings.secondWep == null && Dungeon.hero.belongings.backpack.items.size() >= Dungeon.hero.belongings.backpack.capacity()){
+			if (Dungeon.getHero().belongings.secondWep == null && Dungeon.getHero().belongings.backpack.items.size() >= Dungeon.getHero().belongings.backpack.capacity()){
 				GLog.w(Messages.get(MeleeWeapon.class, "swap_full"));
 				return;
 			}
 
-			KindOfWeapon temp = Dungeon.hero.belongings.weapon;
-			Dungeon.hero.belongings.weapon = Dungeon.hero.belongings.secondWep;
-			Dungeon.hero.belongings.secondWep = temp;
+			KindOfWeapon temp = Dungeon.getHero().belongings.weapon;
+			Dungeon.getHero().belongings.weapon = Dungeon.getHero().belongings.secondWep;
+			Dungeon.getHero().belongings.secondWep = temp;
 
-			Dungeon.hero.sprite.operate(Dungeon.hero.pos);
+			Dungeon.getHero().sprite.operate(Dungeon.getHero().pos);
 			Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
 
 			ActionIndicator.setAction(this);

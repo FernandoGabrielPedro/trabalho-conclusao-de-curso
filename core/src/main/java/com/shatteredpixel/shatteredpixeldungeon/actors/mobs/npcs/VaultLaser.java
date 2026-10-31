@@ -72,8 +72,8 @@ public class VaultLaser extends NPC {
 				if (Dungeon.level.heroFOV[cell]){
 					visible = true;
 				}
-				if (Actor.findChar(cell) == Dungeon.hero){
-					Dungeon.hero.sprite.showStatus(CharSprite.NEGATIVE, "!!!");
+				if (Actor.findChar(cell) == Dungeon.getHero()){
+					Dungeon.getHero().sprite.showStatus(CharSprite.NEGATIVE, "!!!");
 					Sample.INSTANCE.play( Assets.Sounds.RAY );
 					SFXLastPlayed = ShatteredPixelDungeon.realTime;
 				}

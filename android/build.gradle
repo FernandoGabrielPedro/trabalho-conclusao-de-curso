@@ -35,6 +35,18 @@ android {
 
         minSdkVersion appAndroidMinSDK
         targetSdkVersion appAndroidTargetSDK
+
+
+//        externalNativeBuild {
+//            cmake {
+//                cppFlags ""
+//                arguments "-DANDROID_STL=c++_shared"
+//            }
+//        }
+//
+//        ndk {
+//            abiFilters 'arm64-v8a', 'armeabi-v7a'
+//        }
     }
 
     buildTypes {
@@ -68,9 +80,41 @@ android {
             jniLibs.srcDirs = ['libs']
         }
     }
+
+//    packaging {
+//        resources {
+//            pickFirsts += ['nd4j-native.properties']
+//            excludes += [
+//                    'META-INF/native-image/**',
+//                    'META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/INDEX.LIST'
+//            ]
+//        }
+//
+//        jniLibs {
+//            useLegacyPackaging = true
+//////            excludes += ['**/x86/**', '**/x86_64/**', '**/armeabi-v7a/**']
+////            excludes += ['**/x86/**', '**/armeabi-v7a/**']
+//        }
+//    }
+
 }
 
 configurations { natives }
+//configurations.configureEach {
+////    exclude group: 'org.nd4j', module: 'protobuf'
+//    exclude group: 'com.google.guava', module: 'guava'
+//    exclude group: 'org.bytedeco', module: 'opencv'
+//    exclude group: 'org.bytedeco', module: 'opencv-platform'
+//    exclude group: 'org.bytedeco', module: 'leptonica'
+//    exclude group: 'org.bytedeco', module: 'leptonica-platform'
+////    exclude group: 'org.bytedeco', module: 'openblas-platform'
+////    exclude group: 'org.bytedeco', module: 'ffmpeg'
+////    exclude group: 'org.bytedeco', module: 'ffmpeg-platform'
+//    exclude group: 'org.bytedeco', module: 'javacv'
+//    exclude group: 'org.bytedeco', module: 'javacv-platform'
+////    exclude group: 'org.bytedeco', module: 'hdf5'
+////    exclude group: 'org.bytedeco', module: 'hdf5-platform'
+//}
 
 dependencies {
     implementation project(':core')
@@ -78,7 +122,7 @@ dependencies {
     implementation 'androidx.core:core:1.19.0'
 
     implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
-    implementation "com.google.ai.edge.litert:litert:2.1.0"
+//    implementation "com.google.ai.edge.litert:litert:2.1.0"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
@@ -89,7 +133,13 @@ dependencies {
     natives "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-x86"
     natives "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-x86_64"
     implementation "com.badlogicgames.gdx-controllers:gdx-controllers-android:$gdxControllersVersion"
+
+//    implementation "org.deeplearning4j:deeplearning4j-core:1.0.0-beta7"
+//    implementation "org.nd4j:nd4j-native-platform:1.0.0-beta7"
+//    implementation "org.nd4j:nd4j-native:1.0.0-beta7:android-arm"
+//    implementation "org.nd4j:nd4j-native:1.0.0-beta7:android-arm64"
 }
+
 
 // called every time gradle gets executed, takes the native dependencies of
 // the natives configuration, and extracts them to the proper libs/ folders

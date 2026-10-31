@@ -677,7 +677,7 @@ public class InterlevelScene extends PixelScene {
 		
 		Mob.holdAllies( Dungeon.level );
 		
-		Buff.affect( Dungeon.hero, Chasm.Falling.class );
+		Buff.affect( Dungeon.getHero(), Chasm.Falling.class );
 		Dungeon.saveAll();
 
 		Level level;
@@ -742,7 +742,7 @@ public class InterlevelScene extends PixelScene {
 			Dungeon.switchLevel( Dungeon.loadLevel( GamesInProgress.curSlot ), -1 );
 		} else {
 			Level level = Dungeon.loadLevel( GamesInProgress.curSlot );
-			Dungeon.switchLevel( level, Dungeon.hero.pos );
+			Dungeon.switchLevel( level, Dungeon.getHero().pos );
 		}
 	}
 	
@@ -754,10 +754,10 @@ public class InterlevelScene extends PixelScene {
 		if (Dungeon.level.locked) {
 			ArrayList<Item> preservedItems = Dungeon.level.getItemsToPreserveFromSealedResurrect();
 
-			Dungeon.hero.resurrect();
+			Dungeon.getHero().resurrect();
 			level = Dungeon.newLevel();
-			Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
-			if (Dungeon.hero.pos == -1) Dungeon.hero.pos = level.entrance();
+			Dungeon.getHero().pos = level.randomRespawnCell(Dungeon.getHero());
+			if (Dungeon.getHero().pos == -1) Dungeon.getHero().pos = level.entrance();
 
 			for (Item i : preservedItems){
 				int pos = level.randomRespawnCell(null);
@@ -769,8 +769,8 @@ public class InterlevelScene extends PixelScene {
 			level.drop(new LostBackpack(), pos);
 
 			//need to reset key replacement tracking as well
-			if (Dungeon.hero.buff(SkeletonKey.KeyReplacementTracker.class) != null){
-				Dungeon.hero.buff(SkeletonKey.KeyReplacementTracker.class).clearDepth();
+			if (Dungeon.getHero().buff(SkeletonKey.KeyReplacementTracker.class) != null){
+				Dungeon.getHero().buff(SkeletonKey.KeyReplacementTracker.class).clearDepth();
 			}
 
 		} else {
@@ -778,28 +778,28 @@ public class InterlevelScene extends PixelScene {
 			BArray.setFalse(level.heroFOV);
 			BArray.setFalse(level.visited);
 			BArray.setFalse(level.mapped);
-			int invPos = Dungeon.hero.pos;
+			int invPos = Dungeon.getHero().pos;
 			int tries = 0;
 			do {
-				Dungeon.hero.pos = level.randomRespawnCell(Dungeon.hero);
+				Dungeon.getHero().pos = level.randomRespawnCell(Dungeon.getHero());
 				tries++;
 
 			//prevents spawning on traps or plants, prefers farther locations first
-			} while (level.traps.get(Dungeon.hero.pos) != null
-					|| (level.plants.get(Dungeon.hero.pos) != null && tries < 500)
-					|| level.trueDistance(invPos, Dungeon.hero.pos) <= 30 - (tries/10));
+			} while (level.traps.get(Dungeon.getHero().pos) != null
+					|| (level.plants.get(Dungeon.getHero().pos) != null && tries < 500)
+					|| level.trueDistance(invPos, Dungeon.getHero().pos) <= 30 - (tries/10));
 
 			//directly trample grass
-			if (level.map[Dungeon.hero.pos] == Terrain.HIGH_GRASS || level.map[Dungeon.hero.pos] == Terrain.FURROWED_GRASS){
-				level.map[Dungeon.hero.pos] = Terrain.GRASS;
+			if (level.map[Dungeon.getHero().pos] == Terrain.HIGH_GRASS || level.map[Dungeon.getHero().pos] == Terrain.FURROWED_GRASS){
+				level.map[Dungeon.getHero().pos] = Terrain.GRASS;
 			}
-			Dungeon.hero.resurrect();
+			Dungeon.getHero().resurrect();
 			level.drop(new LostBackpack(), invPos);
 		}
 
 		Notes.add(Notes.Landmark.LOST_PACK);
 
-		Dungeon.switchLevel( level, Dungeon.hero.pos );
+		Dungeon.switchLevel( level, Dungeon.getHero().pos );
 	}
 
 	private void reset() throws IOException {
