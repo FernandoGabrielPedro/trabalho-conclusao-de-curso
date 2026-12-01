@@ -88,9 +88,14 @@ public class ShatteredPixelDungeon extends Game {
 		}
 
 		// TCC - Inicia jogo dentro do processo do NEAT
-		PixelDungeonNEAT.neatThread.start();
+//		PixelDungeonNEAT.neatThread.start();
 		//TCC - DEBUG - Inicia o jogo em uma partida
 //		PixelDungeonEvaluator.createNewGame();
+		//TCC - Avaliacao resultados
+//		String teste = SPDSettings.customSeed();
+		PixelDungeonEvaluator pdeval = new PixelDungeonEvaluator(PixelDungeonNEAT.createConficPublic());
+		new Thread(() -> pdeval.evaluatePopulationResult(1)).start();
+//		pdeval.evaluatePopulationResult(false, 20);
 
 		//TCC debugar autoencoder
 //		new Thread(ShatteredPixelDungeon::testeAutoencoder).start();

@@ -23,16 +23,21 @@ import com.watabou.noosa.Game;
 import org.w3c.dom.ranges.Range;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
@@ -40,6 +45,8 @@ import java.util.Random;
 import jneat.config.NEATConfig;
 import jneat.core.Genome;
 import jneat.evolution.FitnessEvaluator;
+import jneat.evolution.Population;
+import jneat.evolution.Species;
 import jneat.network.NeuralNetwork;
 import kotlin.ranges.IntRange;
 
@@ -72,6 +79,8 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
     public static final ArrayList<Integer> pisosAlcancadosList = new ArrayList<Integer>();
     public static final ArrayList<Integer> inimigosDerrotadosList = new ArrayList<Integer>();
     public static int inimigosDerrotados = 0;
+    public static int moedasColetadas = 0;
+    public static int maiorPisoAlcancado = 0;
 
 //    public static AutoencoderPretrainerInterface pretrainer;
 //    public static SimpleAutoencoder autoencoder;// = new SimpleAutoencoder(84 * 84, 256, 32, 42L);
@@ -408,7 +417,7 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 
     public static final String docRelatorio = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/relatorio.txt";
 
-    private static void escreverRelatorio(List<Genome> population) {
+    public static void escreverRelatorio(List<Genome> population) {
         String relatorioGeracao = "";
 
         population.sort(new Comparator<Genome>() {
@@ -486,4 +495,170 @@ public class PixelDungeonEvaluator implements FitnessEvaluator {
 //            replayBuffer.add(agtArray[randomNumber]);
 //        }
 //    }
+
+
+    public static final String populationResultadoNEAT = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/Avaliacao/NEATpopulation.json";
+    public static final String populationResultadoAENEAT = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/Avaliacao/AENEATpopulation.json";
+    public static final String autoencoderResultadoAENEAT = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/Avaliacao/autoencoderV3.bin";
+
+    public void evaluatePopulationResult(int repetitions) {
+        String populationPath = (PixelDungeonNEAT.isAENeat) ? populationResultadoAENEAT : populationResultadoNEAT;
+
+        File file = new File(docRelatorioResultado);
+        if (file.delete()) {
+            System.out.println("File deleted successfully");
+        }
+
+//        Population population = Population.fromJsonString(populationPath);
+        Population population = carregarPopulacaoExistente(PixelDungeonNEAT.createConficPublic(), this, populationPath);
+        if(PixelDungeonNEAT.isAENeat) {
+            screenshotUtil.setupBitmapScreenshot();
+            autoencoder = new AutoEncoderv3(PixelDungeonNEAT.imagesWidth * PixelDungeonNEAT.imagesHeight, 128, 32);
+            PixelDungeonEvaluator.replayBuffer = new ScreenshotReplayBuffer(0);
+            try {
+                autoencoder.load();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+//        SPDSettings.customSeed(generateRandomSeed());
+        SPDSettings.customSeed("vEoU7JawY2MIBsz0mjO1");
+        pisosAlcancadosList.clear();
+        int agtNumber = 0;
+        for (int i = 0; i < 20; i++) {
+            for (Genome genome : population.genomes) {
+                fitness = 0;
+                NeuralNetwork net;
+                try {
+                    // This is where the exception occurs
+                    net = NeuralNetwork.create(genome, config);
+                } catch (IllegalStateException e) {
+                    System.err.println("--- FATAL: Cycle detected in genome ---");
+                    System.err.println(genome.getTopologyString());
+                    System.err.println("------------------------------------");
+                    // Re-throw the exception to halt execution
+                    throw e;
+                }
+
+                createNewGame();
+                while (Dungeon.level == null || Dungeon.hero == null) {
+                    delayInputProcessing(1000);
+                }
+
+                QuickSlotButton.set(0, Dungeon.getHero().belongings.getItem(Food.class));
+                //Potion of healing slottada ao pegar (Item.doPickUp)
+                QuickSlotButton.set(2, Dungeon.getHero().belongings.getItem(Waterskin.class));
+
+                gameInProgress = true;
+
+                inimigosDerrotados = 0;
+                moedasColetadas = 0;
+                maiorPisoAlcancado = 0;
+
+                while (gameInProgress) {
+                    delayInputProcessing(100);
+
+                    if (Dungeon.getHero().pos == lastHeroPos)
+                        turnsSpentSamePos++;
+                    else
+                        turnsSpentSamePos = 0;
+
+                    while (openedWindow) {
+                        delayInputProcessing(500);
+                        window.doSelect(0);
+                        delayInputProcessing(500);
+                        openedWindow = false;
+                    }
+
+                    while (Dungeon.level == null) {
+                        delayInputProcessing(1000);
+                    }
+
+                    if (gameInProgress) {
+                        double[] networkOutput = net.activate(PixelDungeonNEAT.isAENeat ? generateInputsAENeat() : generateInputs());
+                        executeOutput(networkOutput);
+                    }
+
+//                    if (turnsSpentSamePos >= turnsSpentSamePosToDie /*|| totalTurnsSpent >= 500*/) {
+//                        Dungeon.getHero().damage(999999, Dungeon.getHero());
+//                    } else lastHeroPos = Dungeon.getHero().pos;
+//                    if (positionVetor.size() > 30) positionVetor.remove();
+//                    positionVetor.add(Dungeon.getHero().pos);
+                }
+//              pisosAlcancadosList.add(Dungeon.depth);
+//              System.out.println("Gen: " + currentGen + "\nAgt: " + agtNumber + "\nFit: " + fitness);
+                genome.setFitness(fitness);
+                escreverRelatorioGenomaResultado(genome);
+//                agtNumber++;
+            }
+            System.out.println("ooo loop acabou oooo \n\n");
+        }
+    }
+
+    public static final String docRelatorioResultado = "/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/relatorioResultados.txt";
+
+    public static void escreverRelatorioGenomaResultado(Genome genome) {
+        String relatorioGeracao = "";
+
+        relatorioGeracao += genome.getFitness() + ",";//FITNESS
+        relatorioGeracao += maiorPisoAlcancado + ","; //MAIOR PISO
+        relatorioGeracao += inimigosDerrotados + ",";//INIMIGOS DERROTADOS
+        relatorioGeracao += moedasColetadas + "\n";//MOEDAS COLETADAS
+
+        try {
+            FileWriter writer = new FileWriter(docRelatorioResultado, true);
+            writer.write(relatorioGeracao);
+            writer.close();
+            System.out.println("String appended successfully.");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
+
+    private Population loadPopulationFromFile(String filePath) {
+        try {
+            String content = Files.readString(Paths.get(filePath));
+            System.out.println("Successfully loaded genome from: " + filePath);
+            return Population.fromJsonString(content);
+        } catch (IOException e) {
+            System.err.println("Error loading genome file: " + e.getMessage());
+            return null;
+        }
+    }
+
+
+    public Population carregarPopulacaoExistente(NEATConfig config, FitnessEvaluator fitnessEvaluator, String populationPath) {
+        Population population = loadPopulationFromFile(populationPath);
+
+        population.config = config;
+        population.evaluator = fitnessEvaluator;
+
+        population.allTimeBest = population.getBestGenome();
+
+        organizarGenomasEspecie(population);
+
+        //MUITO ERRADO ABAIXO SOCORR
+//        population.innovationTracker = new InnovationTracker(config.getInputNodes(), config.getOutputNodes());
+
+        return population;
+    }
+
+    public void organizarGenomasEspecie(Population population) {
+        for(Genome g : population.genomes) {
+            for(Map.Entry<Integer, NEATNodeGene> entry : g.getNodesNEAT().entrySet()) {
+                g.nodes.put(entry.getKey(), NEATNodeGene.classToRecord(entry.getValue()));
+            }
+
+            Optional<Species> s = population.species.stream().filter(o -> o.id == g.speciesId).findFirst();
+            if (s.isPresent())
+                s.get().addMember(g);
+//                g.setSpecies(s.get());
+            if (g.speciesRepresentative)
+                s.get().representative = g;
+        }
+    }
 }

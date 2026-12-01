@@ -389,6 +389,7 @@ public class Dungeon {
 				Statistics.deepestFloor = depth;
 				//TCC - Novo piso mais fundo
 				PixelDungeonEvaluator.fitness += TabelaFitness.fitAvancarNivel;
+				PixelDungeonEvaluator.maiorPisoAlcancado++;
 
 				if (Statistics.qualifiedForNoKilling) {
 					Statistics.completedWithNoKilling = true;

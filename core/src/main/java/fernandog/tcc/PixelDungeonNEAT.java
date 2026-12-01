@@ -29,7 +29,7 @@ import jneat.examples.AbstractNeatExample;
 import jneat.network.NeuralNetwork;
 
 public class PixelDungeonNEAT extends AbstractNeatExample {
-    public static boolean isAENeat = true;
+    public static boolean isAENeat = false;
     public static int neatInputNodes = (7*7) + 9;
 
     public static int initialDownscaleFactor = 12 * 2; //10;
@@ -139,6 +139,22 @@ public class PixelDungeonNEAT extends AbstractNeatExample {
 
     @Override
     protected NEATConfig createNeatConfig() {
+        return NEATConfig.builder()
+//                .inputNodes((7*7) + 9) //NEAT
+//                .inputNodes(1080*2400) //AE-NEAT: Imagens de 1080 * 2400
+                .inputNodes(isAENeat ? aeNeatInputNodes : neatInputNodes)
+                .outputNodes(12)
+                .populationSize(populationSize)
+                .startWithFullyConnectedTopology(true)
+                .addConnectionRate(0.4)
+                .addNodeRate(0.25)
+                .weightShiftRate(0.5)
+                .toggleEnableRate(0.02)
+                //Implementar threshold de especiação
+                .build();
+    }
+
+    public static NEATConfig createConficPublic() {
         return NEATConfig.builder()
 //                .inputNodes((7*7) + 9) //NEAT
 //                .inputNodes(1080*2400) //AE-NEAT: Imagens de 1080 * 2400

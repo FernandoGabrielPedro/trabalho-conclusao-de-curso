@@ -78,6 +78,7 @@ public class Gold extends Item {
 
 		//TCC - fitness moeda
 		PixelDungeonEvaluator.fitness += quantity * TabelaFitness.fitModColetarMoedas;
+		PixelDungeonEvaluator.moedasColetadas += quantity;
 		
 		return true;
 	}

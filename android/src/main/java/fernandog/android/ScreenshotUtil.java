@@ -10,7 +10,6 @@ import android.view.SurfaceView;
 
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.utils.FloatArray;
-import com.badlogic.gdx.utils.IntArray;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.watabou.noosa.Game;
 
@@ -21,16 +20,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
-import fernandog.tcc.Conv2DLayer;
-import fernandog.tcc.DenseLayer;
-import fernandog.tcc.Layer;
 import fernandog.tcc.PixelDungeonEvaluator;
 import fernandog.tcc.PixelDungeonNEAT;
 import fernandog.tcc.ScreenshotUtilInterface;
-import fernandog.tcc.SimpleAutoencoder;
 
 public class ScreenshotUtil implements ScreenshotUtilInterface {
     public AndroidApplication app;
@@ -111,10 +104,12 @@ public class ScreenshotUtil implements ScreenshotUtilInterface {
 //                    break;
 //                }
 //            }
-            if(isNovel()) {
+        if(PixelDungeonEvaluator.replayBuffer.capacity() > 0) {
+            if (isNovel()) {
                 PixelDungeonEvaluator.replayBuffer.add(byteArray);
                 System.out.println(".......Imagem Novel Salva " + PixelDungeonEvaluator.replayBuffer.size() + ")");
             }
+        }
 
 //            count = 4;
 //        }

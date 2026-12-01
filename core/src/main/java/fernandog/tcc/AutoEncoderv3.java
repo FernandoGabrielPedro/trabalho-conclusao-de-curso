@@ -198,7 +198,8 @@ public class AutoEncoderv3 {
     }
 
     public void load() throws IOException {
-        File file = new File("/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/files/autoencoder/autoencoderV3.bin");
+//        File file = new File("/data/data/com.shatteredpixel.shatteredpixeldungeon.indev/files/autoencoder/autoencoderV3.bin");
+        File file = new File(PixelDungeonEvaluator.autoencoderResultadoAENEAT);
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(file)))) {
             if (in.readInt() != inputSize || in.readInt() != hiddenSize || in.readInt() != latentSize)
                 throw new IOException("saved model has a different architecture");
